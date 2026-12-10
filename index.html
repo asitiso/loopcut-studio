@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141517" />
+    <title>Loopcut Studio · 15초 모션 스튜디오</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/studio.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><img src="assets/mark.svg" alt="" /><strong>Loopcut</strong><span>STUDIO</span></div>
+      <div class="project-identity">
+        <span class="bread">작업 공간</span><span class="slash">/</span
+        ><button id="rename" title="프로젝트 이름 변경">
+          <span id="projectName"></span><i data-icon="chevron"></i></button
+        ><span id="saved"><i data-icon="cloud"></i><span>저장됨</span></span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="undo" title="실행 취소 (Ctrl+Z)" aria-label="실행 취소">
+          <i data-icon="undo"></i></button
+        ><button class="icon-btn" id="redo" title="다시 실행 (Ctrl+Shift+Z)" aria-label="다시 실행">
+          <i data-icon="redo"></i></button
+        ><span class="divider"></span
+        ><button id="export" class="primary"><i data-icon="export"></i><span>내보내기</span></button>
+      </div>
+    </header>
+    <div class="mobile-nav">
+      <button data-pane="library">라이브러리</button><button data-pane="stage" class="active">캔버스</button
+      ><button data-pane="inspector">장면 편집</button>
+    </div>
+    <main class="studio" data-pane="stage">
+      <aside class="library panel">
+        <div class="panel-title">
+          <div>
+            <i data-icon="library"></i>
+            <h2>라이브러리</h2>
+          </div>
+        </div>
+        <div class="tabs" id="libraryTabs">
+          <button data-tab="templates" class="active"><i data-icon="grid"></i>템플릿</button
+          ><button data-tab="media"><i data-icon="photo"></i>미디어</button
+          ><button data-tab="audio"><i data-icon="music"></i>오디오</button>
+        </div>
+        <div class="library-content" id="libContent"></div>
+        <div class="library-bottom">
+          <button id="insights">
+            <span class="small-icon accent"><i data-icon="spark"></i></span
+            ><span>15초 모션 인사이트<small>템플릿에 담은 제작 원리</small></span
+            ><i data-icon="arrowUpRight"></i></button
+          ><button class="link-action" id="projectFiles">
+            <i data-icon="folder"></i>프로젝트 파일 관리<i data-icon="chevronRight"></i>
+          </button>
+        </div>
+      </aside>
+      <section class="stage-panel">
+        <div class="work-head">
+          <div class="panel-label">
+            <i data-icon="canvas"></i>
+            <h1>캔버스</h1>
+          </div>
+          <div class="stage-tools">
+            <label class="select-wrap"
+              ><i data-icon="ratio"></i
+              ><select id="ratio" aria-label="화면 비율">
+                <option>16:9</option>
+                <option>9:16</option>
+                <option>1:1</option></select
+              ><i data-icon="chevron"></i></label
+            ><button class="icon-btn" id="full" title="미리보기 확대" aria-label="미리보기 확대">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <button id="exitFull" class="secondary"><i data-icon="close"></i>확대 닫기</button>
+          <div id="artBox"><canvas id="preview" aria-label="편집 중인 모션그래픽 미리보기"></canvas></div>
+        </div>
+        <div class="transport">
+          <div class="timecode"><b id="position">00:00.0</b><span>/</span>00:15.0</div>
+          <div class="playgroup">
+            <button class="icon-btn" id="back" title="이전 장면" aria-label="이전 장면">
+              <i data-icon="prev"></i></button
+            ><button class="play" id="play" title="재생 (Space)" aria-label="재생">
+              <i data-icon="play"></i></button
+            ><button class="icon-btn" id="forward" title="다음 장면" aria-label="다음 장면">
+              <i data-icon="next"></i>
+            </button>
+          </div>
+          <div class="transport-extra">
+            <button
+              class="icon-btn active"
+              id="loop"
+              title="반복 재생"
+              aria-label="반복 재생"
+              aria-pressed="true"
+            >
+              <i data-icon="loop"></i></button
+            ><button class="icon-btn" id="sound" title="미리듣기 음소거" aria-label="미리듣기 음소거">
+              <i data-icon="volume"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="timeline">
+        <div class="timeline-head">
+          <div class="panel-label">
+            <i data-icon="timeline"></i>
+            <h2>타임라인</h2>
+            <span class="count" id="sceneCount"></span>
+          </div>
+          <div class="timeline-actions">
+            <button class="subtle" id="addScene"><i data-icon="plus"></i>장면 추가</button>
+          </div>
+        </div>
+        <div class="tracks">
+          <div class="track-label clock-label"><i data-icon="time"></i></div>
+          <div
+            class="ruler"
+            id="ruler"
+            role="slider"
+            tabindex="0"
+            aria-label="재생 위치"
+            aria-valuemin="0"
+            aria-valuemax="15"
+          >
+            <span>0s</span><span>3s</span><span>6s</span><span>9s</span><span>12s</span><span>15s</span>
+          </div>
+          <div class="track-label"><i data-icon="film"></i></div>
+          <div class="clips" id="clips"></div>
+          <div class="track-label"><i data-icon="music"></i></div>
+          <button class="audio-track" id="audioTrack"></button>
+          <div class="cursor-rail"><div id="cursor"></div></div>
+        </div>
+      </section>
+      <aside class="inspector panel">
+        <div class="panel-title">
+          <div>
+            <i data-icon="sliders"></i>
+            <h2>장면 편집</h2>
+          </div>
+          <span class="scene-pill" id="scenePill"></span>
+        </div>
+        <div class="inspector-scroll">
+          <div class="inspect-section">
+            <div class="section-head">
+              <h3><i data-icon="type"></i>텍스트</h3>
+              <button class="subtle" id="bulkCopy">한 번에 편집</button>
+            </div>
+            <label for="headline">메인 타이틀</label
+            ><textarea id="headline" rows="2" maxlength="100" spellcheck="false"></textarea>
+            <label for="caption">서브 타이틀</label><input id="caption" maxlength="65" autocomplete="off" />
+          </div>
+          <div class="inspect-section">
+            <div class="section-head">
+              <h3><i data-icon="palette"></i>스타일</h3>
+              <small>전체 장면</small>
+            </div>
+            <label for="font">서체</label>
+            <div class="field-select">
+              <select id="font">
+                <option value="display">디스플레이</option>
+                <option value="sans">산세리프</option>
+                <option value="serif">세리프</option></select
+              ><i data-icon="chevron"></i>
+            </div>
+            <div class="range-label">
+              <label for="typeSize">글자 크기</label><output id="typeSizeOut"></output>
+            </div>
+            <input id="typeSize" type="range" min="65" max="135" step="1" /> <label>포인트 컬러</label>
+            <div id="swatches" class="swatches"></div>
+          </div>
+          <div class="inspect-section">
+            <div class="section-head">
+              <h3><i data-icon="motion"></i>모션</h3>
+              <small>전체 장면</small>
+            </div>
+            <div class="field-select">
+              <select id="motion" aria-label="모션 스타일">
+                <option value="turn">연속 모션</option>
+                <option value="float">플로팅</option>
+                <option value="pulse">펄스</option>
+                <option value="fast">더블 템포</option></select
+              ><i data-icon="chevron"></i>
+            </div>
+            <div class="range-label">
+              <label for="strength">움직임 강도</label><output id="strengthOut"></output>
+            </div>
+            <input id="strength" type="range" min="0" max="150" step="5" />
+          </div>
+          <details class="scene-settings">
+            <summary><i data-icon="layers"></i>장면 관리<i data-icon="chevron"></i></summary>
+            <div>
+              <label for="duration">장면 길이 <small>전체 15초 자동 배분</small></label>
+              <div class="field-select">
+                <select id="duration"></select
+                ><i data-icon="chevron"></i>
+              </div>
+              <div class="scene-buttons">
+                <button id="moveLeft">앞으로</button><button id="moveRight">뒤로</button
+                ><button id="removeScene">삭제</button>
+              </div>
+            </div>
+          </details>
+          <details class="scene-settings">
+            <summary><i data-icon="canvas"></i>포스터 프레임<i data-icon="chevron"></i></summary>
+            <div>
+              <label class="frame-check"
+                ><input type="checkbox" id="showFrame" />테두리의 그래픽과 작은 글자 표시</label
+              ><label for="brandLine">브랜드 이름</label><input id="brandLine" maxlength="30" />
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+    <footer class="statusbar">
+      <span><b></b>로컬 작업 공간</span><span id="spec"></span
+      ><button id="shortcuts"><i data-icon="keyboard"></i>단축키</button>
+    </footer>
+    <dialog id="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle"></h2>
+        <button class="icon-btn" id="closeModal" aria-label="닫기"><i data-icon="close"></i></button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <input hidden id="uploadImage" type="file" accept="image/png,image/jpeg,image/webp" /><input
+      hidden
+      id="uploadProject"
+      type="file"
+      accept=".loopcut,.json,application/json"
+    />
+    <script src="src/art.js"></script>
+    <script src="assets/tracks.js"></script>
+    <script src="src/studio.js"></script>
+    <script src="src/export.js"></script>
+  </body>
+</html>
