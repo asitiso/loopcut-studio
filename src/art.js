@@ -669,7 +669,7 @@ window.StudioArt = (() => {
   }
   const incoming = document.createElement("canvas");
   const transitionSeconds = 0.55;
-  function draw(canvas, project, time, options = {}) {
+  function composite(canvas, project, time, options) {
     const shot = sceneAt(project, time),
       s = project.scenes[shot.index];
     const box = drawShot(canvas, project, time, options, shot);
@@ -703,8 +703,27 @@ window.StudioArt = (() => {
     ctx.restore();
     return null;
   }
+  function draw(canvas, project, time, options = {}) {
+    const box = composite(canvas, project, time, options);
+    const logo = picture(project.logo);
+    if (logo?.complete && logo.naturalWidth) {
+      const w = canvas.width,
+        h = canvas.height,
+        short = Math.min(w, h);
+      const size = (project.logoSize ?? 17) / 100;
+      const scale = Math.min((short * size * 1.55) / logo.width, (short * size * 0.66) / logo.height);
+      const lw = logo.width * scale,
+        lh = logo.height * scale,
+        corner = project.logoCorner || "tr";
+      const x = corner.endsWith("r") ? w - w * 0.06 - lw : w * 0.06;
+      const marginY = h * (project.showFrame === false ? 0.055 : 0.13);
+      const y = corner.startsWith("b") ? h - marginY - lh : marginY;
+      canvas.getContext("2d").drawImage(logo, x, y, lw, lh);
+    }
+    return box;
+  }
   function imagesOf(p) {
-    return [...new Set([p.image, ...p.scenes.map((s) => s.photo)].filter(Boolean))];
+    return [...new Set([p.image, p.logo, ...p.scenes.map((s) => s.photo)].filter(Boolean))];
   }
   function fresh(id = "kinetic") {
     const t = templates.find((x) => x.id === id) || templates[0];

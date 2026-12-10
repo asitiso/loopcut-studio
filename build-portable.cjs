@@ -17,7 +17,9 @@ html = html.replace(
 );
 html = html.replace(/<script\s+src="([^"]+)"\s*>\s*<\/script>/g, (_, name) => {
   const vendors =
-    name === "src/export.js" ? script(read("assets/encoder.js")) + script(read("assets/mux.js")) : "";
+    name === "src/export.js"
+      ? ["assets/encoder.js", "assets/mux.js", "assets/archive.js"].map((path) => script(read(path))).join("")
+      : "";
   return vendors + script(read(name));
 });
 const notices = [
@@ -29,6 +31,8 @@ const notices = [
   "Mediabunny — https://github.com/Vanilagy/mediabunny",
   read("assets/Mediabunny-LICENSE.txt"),
   read("assets/AAC-notices.txt"),
+  "fflate — https://github.com/101arrowz/fflate",
+  read("assets/fflate-LICENSE.txt"),
 ].join("\n\n");
 html = html.replace(
   "</body>",

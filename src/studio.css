@@ -1727,3 +1727,202 @@ dialog::backdrop {
 .audio-choice strong {
   overflow-wrap: anywhere;
 }
+.shelf-head,
+.work-card,
+.work-open,
+.work-actions,
+.logo-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shelf-head {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.work-list {
+  display: grid;
+  gap: 6px;
+  max-height: 42dvh;
+  overflow: auto;
+  margin-bottom: 16px;
+}
+.work-card {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #26272a;
+}
+.work-card.current {
+  border-color: #607149;
+}
+.work-open {
+  flex: 1 1 140px;
+  justify-content: start;
+  text-align: left;
+  min-width: 0;
+  padding: 2px;
+}
+.work-open img {
+  width: 56px;
+  height: 44px;
+  object-fit: contain;
+  background: #18191b;
+  border-radius: 4px;
+}
+.work-open span {
+  min-width: 0;
+}
+.work-open strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.work-open small,
+.format-picker small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.work-actions {
+  gap: 2px;
+}
+.work-actions button,
+.logo-tools button {
+  font-size: 11px;
+  padding: 7px;
+}
+.kit-fields {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+}
+.kit-fields label {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.kit-fields input,
+.kit-fields select {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  height: 34px;
+  color: #eee;
+  background: #151618;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.kit-fields select {
+  padding-left: 8px;
+}
+.kit-fields input[type="color"] {
+  padding: 4px;
+  cursor: pointer;
+}
+#kitPreview {
+  margin: 12px 0;
+}
+.logo-tools {
+  margin-top: 14px;
+}
+#kitScale {
+  vertical-align: middle;
+  accent-color: var(--lime);
+  width: 65%;
+  margin-left: 10px;
+}
+#kitEditor .modal-footer {
+  flex-wrap: wrap;
+}
+#deleteKit {
+  margin-right: auto;
+}
+#deleteKit[hidden] {
+  display: none;
+}
+.format-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.format-picker legend {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+#formatOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.format-picker label {
+  min-width: 0;
+  padding: 6px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #26272a;
+}
+.format-picker label:has(:checked) {
+  background: #2c3325;
+  border-color: #92a774;
+}
+.format-picker label:focus-within {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+.format-art {
+  height: 76px;
+  background: #151618;
+  border-radius: 4px;
+  padding: 3px;
+}
+.format-art canvas {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+.format-picker label span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+}
+.format-picker input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--lime);
+}
+.format-picker strong {
+  font-size: 11px;
+}
+#videoInfo {
+  overflow-wrap: anywhere;
+}
+.primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 420px) {
+  #modalBody {
+    padding: 15px;
+  }
+  .format-picker label {
+    padding: 5px;
+  }
+  .format-art {
+    height: 62px;
+  }
+  #modalBody .modal-footer {
+    flex-wrap: wrap;
+  }
+}

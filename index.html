@@ -12,7 +12,7 @@
     <header class="topbar">
       <div class="brand"><img src="assets/mark.svg" alt="" /><strong>Loopcut</strong><span>STUDIO</span></div>
       <div class="project-identity">
-        <span class="bread">작업 공간</span><span class="slash">/</span
+        <button id="topProjects" class="bread" title="프로젝트 보관함">내 프로젝트</button><span class="slash">/</span
         ><button id="rename" title="프로젝트 이름 변경">
           <span id="projectName"></span><i data-icon="chevron"></i></button
         ><span id="saved"><i data-icon="cloud"></i><span>저장됨</span></span>
@@ -55,7 +55,7 @@
             ><span>15초 모션 인사이트<small>템플릿에 담은 제작 원리</small></span
             ><i data-icon="arrowUpRight"></i></button
           ><button class="link-action" id="projectFiles">
-            <i data-icon="folder"></i>프로젝트 파일 관리<i data-icon="chevronRight"></i>
+            <i data-icon="folder"></i>내 프로젝트 · 파일 관리<i data-icon="chevronRight"></i>
           </button>
         </div>
       </aside>
@@ -240,6 +240,10 @@
             </div>
           </div>
           <div class="inspect-section" data-section="style">
+            <div class="section-head"><h3><i data-icon="layers"></i>브랜드 키트</h3><small>전체 장면</small></div>
+            <button id="brandKits" class="scene-photo"><i data-icon="palette"></i>로고 · 색 · 서체 설정</button>
+          </div>
+          <div class="inspect-section" data-section="style">
             <div class="section-head">
               <h3><i data-icon="palette"></i>스타일</h3>
               <small>전체 장면</small>
@@ -324,8 +328,10 @@
       accept=".loopcut,.json,application/json"
     />
     <script src="src/art.js"></script>
+    <script src="src/storage.js"></script>
     <script src="assets/tracks.js"></script>
     <script src="src/studio.js"></script>
+    <script src="src/brand.js"></script>
     <script src="src/audio.js"></script>
     <script src="src/export.js"></script>
   </body>

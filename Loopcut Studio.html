@@ -1736,6 +1736,205 @@ dialog::backdrop {
 .audio-choice strong {
   overflow-wrap: anywhere;
 }
+.shelf-head,
+.work-card,
+.work-open,
+.work-actions,
+.logo-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shelf-head {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.work-list {
+  display: grid;
+  gap: 6px;
+  max-height: 42dvh;
+  overflow: auto;
+  margin-bottom: 16px;
+}
+.work-card {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #26272a;
+}
+.work-card.current {
+  border-color: #607149;
+}
+.work-open {
+  flex: 1 1 140px;
+  justify-content: start;
+  text-align: left;
+  min-width: 0;
+  padding: 2px;
+}
+.work-open img {
+  width: 56px;
+  height: 44px;
+  object-fit: contain;
+  background: #18191b;
+  border-radius: 4px;
+}
+.work-open span {
+  min-width: 0;
+}
+.work-open strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.work-open small,
+.format-picker small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.work-actions {
+  gap: 2px;
+}
+.work-actions button,
+.logo-tools button {
+  font-size: 11px;
+  padding: 7px;
+}
+.kit-fields {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+}
+.kit-fields label {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.kit-fields input,
+.kit-fields select {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  height: 34px;
+  color: #eee;
+  background: #151618;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.kit-fields select {
+  padding-left: 8px;
+}
+.kit-fields input[type="color"] {
+  padding: 4px;
+  cursor: pointer;
+}
+#kitPreview {
+  margin: 12px 0;
+}
+.logo-tools {
+  margin-top: 14px;
+}
+#kitScale {
+  vertical-align: middle;
+  accent-color: var(--lime);
+  width: 65%;
+  margin-left: 10px;
+}
+#kitEditor .modal-footer {
+  flex-wrap: wrap;
+}
+#deleteKit {
+  margin-right: auto;
+}
+#deleteKit[hidden] {
+  display: none;
+}
+.format-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.format-picker legend {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+#formatOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.format-picker label {
+  min-width: 0;
+  padding: 6px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #26272a;
+}
+.format-picker label:has(:checked) {
+  background: #2c3325;
+  border-color: #92a774;
+}
+.format-picker label:focus-within {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+.format-art {
+  height: 76px;
+  background: #151618;
+  border-radius: 4px;
+  padding: 3px;
+}
+.format-art canvas {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+.format-picker label span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+}
+.format-picker input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--lime);
+}
+.format-picker strong {
+  font-size: 11px;
+}
+#videoInfo {
+  overflow-wrap: anywhere;
+}
+.primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 420px) {
+  #modalBody {
+    padding: 15px;
+  }
+  .format-picker label {
+    padding: 5px;
+  }
+  .format-art {
+    height: 62px;
+  }
+  #modalBody .modal-footer {
+    flex-wrap: wrap;
+  }
+}
 
 </style>
   </head>
@@ -1743,7 +1942,7 @@ dialog::backdrop {
     <header class="topbar">
       <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOSIgZmlsbD0iI2M5ZmM1OSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2MTgxNyIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTcuNSAyMSA3LjQtMTIuNGg1LjVMOS44IDI2LjMiLz48cGF0aCBkPSJtMTYuMiAyNy4xIDEwLTE3LjIiLz48cGF0aCBkPSJtMjIuMyAyNy4xIDYuNy0xMS4zIi8+PC9nPjwvc3ZnPgo=" alt="" /><strong>Loopcut</strong><span>STUDIO</span></div>
       <div class="project-identity">
-        <span class="bread">작업 공간</span><span class="slash">/</span
+        <button id="topProjects" class="bread" title="프로젝트 보관함">내 프로젝트</button><span class="slash">/</span
         ><button id="rename" title="프로젝트 이름 변경">
           <span id="projectName"></span><i data-icon="chevron"></i></button
         ><span id="saved"><i data-icon="cloud"></i><span>저장됨</span></span>
@@ -1786,7 +1985,7 @@ dialog::backdrop {
             ><span>15초 모션 인사이트<small>템플릿에 담은 제작 원리</small></span
             ><i data-icon="arrowUpRight"></i></button
           ><button class="link-action" id="projectFiles">
-            <i data-icon="folder"></i>프로젝트 파일 관리<i data-icon="chevronRight"></i>
+            <i data-icon="folder"></i>내 프로젝트 · 파일 관리<i data-icon="chevronRight"></i>
           </button>
         </div>
       </aside>
@@ -1969,6 +2168,10 @@ dialog::backdrop {
                 <option value="out">천천히 축소</option></select
               ><i data-icon="chevron"></i>
             </div>
+          </div>
+          <div class="inspect-section" data-section="style">
+            <div class="section-head"><h3><i data-icon="layers"></i>브랜드 키트</h3><small>전체 장면</small></div>
+            <button id="brandKits" class="scene-photo"><i data-icon="palette"></i>로고 · 색 · 서체 설정</button>
           </div>
           <div class="inspect-section" data-section="style">
             <div class="section-head">
@@ -2726,7 +2929,7 @@ window.StudioArt = (() => {
   }
   const incoming = document.createElement("canvas");
   const transitionSeconds = 0.55;
-  function draw(canvas, project, time, options = {}) {
+  function composite(canvas, project, time, options) {
     const shot = sceneAt(project, time),
       s = project.scenes[shot.index];
     const box = drawShot(canvas, project, time, options, shot);
@@ -2760,8 +2963,27 @@ window.StudioArt = (() => {
     ctx.restore();
     return null;
   }
+  function draw(canvas, project, time, options = {}) {
+    const box = composite(canvas, project, time, options);
+    const logo = picture(project.logo);
+    if (logo?.complete && logo.naturalWidth) {
+      const w = canvas.width,
+        h = canvas.height,
+        short = Math.min(w, h);
+      const size = (project.logoSize ?? 17) / 100;
+      const scale = Math.min((short * size * 1.55) / logo.width, (short * size * 0.66) / logo.height);
+      const lw = logo.width * scale,
+        lh = logo.height * scale,
+        corner = project.logoCorner || "tr";
+      const x = corner.endsWith("r") ? w - w * 0.06 - lw : w * 0.06;
+      const marginY = h * (project.showFrame === false ? 0.055 : 0.13);
+      const y = corner.startsWith("b") ? h - marginY - lh : marginY;
+      canvas.getContext("2d").drawImage(logo, x, y, lw, lh);
+    }
+    return box;
+  }
   function imagesOf(p) {
-    return [...new Set([p.image, ...p.scenes.map((s) => s.photo)].filter(Boolean))];
+    return [...new Set([p.image, p.logo, ...p.scenes.map((s) => s.photo)].filter(Boolean))];
   }
   function fresh(id = "kinetic") {
     const t = templates.find((x) => x.id === id) || templates[0];
@@ -2783,6 +3005,148 @@ window.StudioArt = (() => {
     };
   }
   return { templates, frames: 450, draw, sceneAt, fresh, picture, imagesOf, transitionSeconds };
+})();
+
+</script>
+    <script>
+/* Project documents and their small gallery previews are committed together. */
+window.StudioStorage = (() => {
+  const sessionKey = "loopcut.active-project";
+  let db;
+  const uid = () =>
+    Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const request = (req) =>
+    new Promise((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  async function transaction(names, mode, work) {
+    const tx = db.transaction(names, mode);
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error || Error("저장을 완료할 수 없습니다."));
+    });
+    const stores = Object.fromEntries(names.map((name) => [name, tx.objectStore(name)]));
+    let result;
+    try {
+      result = await work(stores);
+    } catch (err) {
+      try {
+        tx.abort();
+      } catch {}
+      await done.catch(() => {});
+      throw err;
+    }
+    await done;
+    return result;
+  }
+  function preview(project) {
+    const c = document.createElement("canvas");
+    const [a, b] = project.ratio.split(":").map(Number);
+    c.width = Math.round(220 * Math.min(1, a / b));
+    c.height = Math.round(220 * Math.min(1, b / a));
+    StudioArt.draw(c, project, Math.min(0.8, project.scenes[0].duration * 0.65), { mini: true });
+    return c.toDataURL("image/webp", 0.76);
+  }
+  function put(stores, project, id, rev, token) {
+    const record = { id, rev, token, project };
+    stores.projects.put(record);
+    stores.cards.put({
+      id,
+      rev,
+      name: project.name,
+      ratio: project.ratio,
+      count: project.scenes.length,
+      updated: Date.now(),
+      cover: preview(project),
+    });
+    return record;
+  }
+  function remember(id) {
+    try {
+      sessionStorage.setItem(sessionKey, id);
+    } catch {}
+  }
+  async function init(initial, recovery) {
+    const opening = indexedDB.open("loopcut-workspace", 1);
+    opening.onupgradeneeded = () => {
+      for (const name of ["projects", "cards", "kits", "meta"])
+        opening.result.createObjectStore(name, { keyPath: "id" });
+    };
+    db = await request(opening);
+    db.onversionchange = () => db.close();
+    let tabId;
+    try {
+      tabId = sessionStorage.getItem(sessionKey);
+    } catch {}
+    const result = await transaction(["projects", "cards", "meta"], "readwrite", async (s) => {
+      const last = await request(s.meta.get("last"));
+      let preferred = tabId || last?.value;
+      if (recovery?.id && typeof recovery.token === "string") {
+        const r = await request(s.projects.get(recovery.id));
+        if (r?.token !== recovery.token) {
+          const id = r && r.rev === recovery.rev ? r.id : uid();
+          put(s, initial, id, id === r?.id ? r.rev + 1 : 1, recovery.token);
+          if (!preferred || preferred === recovery.id) preferred = id;
+        }
+      }
+      let current = preferred && (await request(s.projects.get(preferred)));
+      if (!current && last) current = await request(s.projects.get(last.value));
+      if (!current) current = put(s, initial, uid(), 1, uid());
+      s.meta.put({ id: "last", value: current.id });
+      return current;
+    });
+    remember(result.id);
+    return result;
+  }
+  async function write(active, project, token) {
+    const r = await transaction(["projects", "cards", "meta"], "readwrite", async (s) => {
+      const previous = await request(s.projects.get(active.id));
+      if (previous?.token === token) return previous;
+      // An older tab must not overwrite newer work or resurrect a deleted project.
+      const fork = previous?.rev !== active.rev;
+      const next = put(s, project, fork ? uid() : active.id, fork ? 1 : active.rev + 1, token);
+      if (fork) s.meta.put({ id: "last", value: next.id });
+      return next;
+    });
+    remember(r.id);
+    return r;
+  }
+  async function activate({ id, project }) {
+    const r = await transaction(["projects", "cards", "meta"], "readwrite", async (s) => {
+      const record = project ? put(s, project, uid(), 1, uid()) : await request(s.projects.get(id));
+      if (!record) throw Error("다른 창에서 삭제된 프로젝트입니다.");
+      s.meta.put({ id: "last", value: record.id });
+      return record;
+    });
+    remember(r.id);
+    return r;
+  }
+  const list = (name) => transaction([name], "readonly", (s) => request(s[name].getAll()));
+  const getProject = (id) => transaction(["projects"], "readonly", (s) => request(s.projects.get(id)));
+  function remove(id, rev) {
+    return transaction(["projects", "cards"], "readwrite", async (s) => {
+      const r = await request(s.projects.get(id));
+      if (r && r.rev !== rev) throw Error("다른 창에서 수정되었습니다. 목록을 다시 열어 주세요.");
+      s.projects.delete(id);
+      s.cards.delete(id);
+    });
+  }
+  function storeKit(kit, expected) {
+    return transaction(["kits"], "readwrite", async (s) => {
+      const previous = await request(s.kits.get(kit.id));
+      if (previous?.rev !== expected) throw Error("다른 창에서 키트가 변경되었습니다. 다시 열어 주세요.");
+      s.kits.put({ ...kit, rev: (expected || 0) + 1 });
+    });
+  }
+  function removeKit(id, rev) {
+    return transaction(["kits"], "readwrite", async (s) => {
+      const r = await request(s.kits.get(id));
+      if (r && r.rev !== rev) throw Error("다른 창에서 키트가 변경되었습니다. 다시 열어 주세요.");
+      s.kits.delete(id);
+    });
+  }
+  return { init, write, activate, list, getProject, remove, storeKit, removeKit, uid };
 })();
 
 </script>
@@ -2918,6 +3282,18 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
     if (typeof v.name === "string") q.name = v.name.trim().slice(0, 50) || q.name;
     if (typeof v.brand === "string") q.brand = v.brand.slice(0, 30);
     if (typeof v.showFrame === "boolean") q.showFrame = v.showFrame;
+    if (v.logo === "") q.logo = "";
+    if (v.logo) {
+      if (
+        typeof v.logo !== "string" ||
+        v.logo.length > 190000 ||
+        !/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v.logo)
+      )
+        throw Error("브랜드 로고 데이터가 올바르지 않습니다.");
+      q.logo = v.logo;
+    }
+    if (["tl", "tr", "bl", "br"].includes(v.logoCorner)) q.logoCorner = v.logoCorner;
+    if (Number.isFinite(v.logoSize)) q.logoSize = Math.min(28, Math.max(8, v.logoSize));
     if (/^#[0-9a-f]{6}$/i.test(v.accent)) q.accent = v.accent;
     if (Number.isFinite(v.strength)) q.strength = Math.max(0, Math.min(150, v.strength));
     if (Number.isFinite(v.typeSize)) q.typeSize = Math.max(65, Math.min(135, v.typeSize));
@@ -2967,10 +3343,24 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
     if (q.scenes.reduce((n, s) => n + s.duration, 0) !== 15) throw Error("장면 길이의 합은 15초여야 합니다.");
     return q;
   }
-  let loadNotice = "";
+  let loadNotice = "",
+    cachedDraft = "",
+    recovery;
+  let active = null,
+    initialized = false,
+    dirty = "",
+    queued = "",
+    pending = Promise.resolve(true),
+    switching = false,
+    journalRaw = "";
+  const shelf = window.StudioStorage;
   try {
-    const cached = localStorage.getItem(key);
-    if (cached) p = valid(JSON.parse(cached));
+    cachedDraft = localStorage.getItem(key) || "";
+    if (cachedDraft) {
+      const file = JSON.parse(cachedDraft);
+      p = valid(file);
+      recovery = file._recovery;
+    }
   } catch {
     loadNotice = "저장한 작업을 불러올 수 없어 기본 템플릿을 열었습니다.";
   }
@@ -2978,8 +3368,11 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
   const format = (n) =>
     "00:" + Math.floor(n).toString().padStart(2, "0") + "." + Math.floor((n % 1) * 10 + 0.0001);
   function toast(text) {
-    $("#toast").textContent = text;
-    $("#toast").classList.add("show");
+    const notice = $("#toast"),
+      modal = $("#modal");
+    (modal.open ? modal : document.body).append(notice);
+    notice.textContent = text;
+    notice.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $("#toast").classList.remove("show"), 2800);
   }
@@ -2989,15 +3382,48 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
   }
   function save() {
     clearTimeout(saveTimer);
-    try {
-      localStorage.setItem(key, JSON.stringify(p));
-      saved("저장됨");
-    } catch {
-      saved("파일 저장 필요");
-      toast("자동 저장 공간이 부족합니다. 프로젝트 파일로 저장해 주세요.");
+    if (!initialized || !dirty || queued === dirty) return pending;
+    if (!active) {
+      try {
+        localStorage.setItem(key, JSON.stringify(p));
+        dirty = "";
+        saved("저장됨");
+        return Promise.resolve(true);
+      } catch {
+        saved("파일 저장 필요");
+        return Promise.resolve(false);
+      }
     }
+    const token = dirty,
+      project = snapshot();
+    queued = token;
+    pending = pending.then(async () => {
+      try {
+        const r = await shelf.write(active, project, token);
+        if (r.id !== active.id) toast("다른 창의 변경을 보존하고 이 작업을 새 사본으로 저장했습니다.");
+        active = { id: r.id, rev: r.rev };
+        if (dirty === token) {
+          dirty = "";
+          saved("저장됨");
+          if (journalRaw) {
+            try {
+              if (localStorage.getItem(key) === journalRaw) localStorage.removeItem(key);
+            } catch {}
+            journalRaw = "";
+          }
+        }
+        return true;
+      } catch {
+        if (queued === token) queued = "";
+        saved("파일 저장 필요");
+        toast("브라우저 저장 공간을 확인하거나 프로젝트 파일을 저장해 주세요.");
+        return false;
+      }
+    });
+    return pending;
   }
   function laterSave() {
+    dirty = shelf.uid();
     saved("저장 중");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 320);
@@ -3054,7 +3480,7 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
     lastGroup = "";
     index = A.sceneAt(p, time).index;
     refresh();
-    save();
+    laterSave();
   }
   function render() {
     if ($("#preview").width > 0) {
@@ -3442,7 +3868,7 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
     if (!m.open) m.showModal();
   }
   function closeModal() {
-    if (!exporting) $("#modal").close();
+    if (!exporting && !switching) $("#modal").close();
   }
   function download(blob, filename) {
     const url = URL.createObjectURL(blob),
@@ -3455,10 +3881,115 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   const safeName = (name) => name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim() || "Loopcut";
+  async function openWork(target) {
+    if (switching) return;
+    switching = true;
+    const modal = $("#modal");
+    modal.inert = true;
+    try {
+      stop();
+      if (!(await save())) throw Error("현재 프로젝트를 먼저 파일로 저장해 주세요.");
+      let next = target.project;
+      if (!next) {
+        const r = await shelf.getProject(target.id);
+        if (!r) throw Error("프로젝트를 찾을 수 없습니다.");
+        next = valid(r.project);
+      }
+      await Promise.all(A.imagesOf(next).map((src) => A.picture(src).decode()));
+      if (active) {
+        const r = await shelf.activate(target);
+        active = { id: r.id, rev: r.rev };
+        next = valid(r.project);
+      } else if (!target.project) throw Error("이 브라우저에서는 보관함을 열 수 없습니다.");
+      p = next;
+      time = 0;
+      index = 0;
+      past = [];
+      future = [];
+      lastGroup = "";
+      dirty = "";
+      queued = "";
+      saved("저장됨");
+      refresh();
+      modal.close();
+      setPane("stage");
+      if (!active) {
+        laterSave();
+        await save();
+      }
+      return true;
+    } catch (err) {
+      toast(err.message);
+      return false;
+    } finally {
+      switching = false;
+      modal.inert = false;
+    }
+  }
+  async function displayProjects(root) {
+    await save();
+    if (!root.isConnected) return;
+    const cards = await shelf.list("cards");
+    if (!root.isConnected) return;
+    root.replaceChildren();
+    for (const card of cards.sort((a, b) => b.updated - a.updated)) {
+      const current = card.id === active.id,
+        row = document.createElement("article");
+      row.className = "work-card" + (current ? " current" : "");
+      row.dataset.work = card.id;
+      row.innerHTML =
+        '<button class="work-open"><img alt=""><span><strong></strong><small></small></span></button><div class="work-actions"><button data-copy>복제</button></div>';
+      const main = row.querySelector(".work-open");
+      main.querySelector("img").src = card.cover;
+      main.querySelector("strong").textContent = card.name;
+      main.querySelector("small").textContent = [current ? "편집 중" : "", card.ratio, card.count + "개 장면"]
+        .filter(Boolean)
+        .join(" · ");
+      main.onclick = () => (current ? closeModal() : openWork({ id: card.id }));
+      row.querySelector("[data-copy]").onclick = async () => {
+        try {
+          const r = await shelf.getProject(card.id);
+          if (!r) throw Error("복제할 프로젝트가 없습니다.");
+          const copy = valid(r.project);
+          copy.name = copy.name.slice(0, 44) + " 사본";
+          await openWork({ project: copy });
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+      if (!current) {
+        const remove = document.createElement("button");
+        remove.textContent = "삭제";
+        remove.onclick = () => {
+          const actions = row.querySelector(".work-actions");
+          actions.replaceChildren();
+          const yes = document.createElement("button"),
+            no = document.createElement("button");
+          yes.textContent = "삭제 확정";
+          no.textContent = "취소";
+          yes.onclick = async () => {
+            try {
+              await shelf.remove(card.id, card.rev);
+              row.remove();
+            } catch (err) {
+              toast(err.message);
+            }
+          };
+          no.onclick = () => displayProjects(root).catch((err) => toast(err.message));
+          actions.append(yes, no);
+        };
+        row.querySelector(".work-actions").append(remove);
+      }
+      root.append(row);
+    }
+  }
   function fileMenu() {
     openModal(
-      "프로젝트 파일 관리",
-      '<p class="modal-note">현재 작업은 이 브라우저에 자동 저장됩니다. 다른 기기에서 이어서 편집하려면 프로젝트 파일을 사용하세요.</p><button class="file-action" id="saveFile">' +
+      "내 프로젝트",
+      (active
+        ? '<div class="shelf-head"><span>이 브라우저에 자동 저장</span><button class="primary" id="newWork">새 프로젝트</button></div><div id="workList" class="work-list" aria-live="polite"></div>'
+        : '<p class="modal-note">이 브라우저에서는 파일로 작업을 보관할 수 있습니다.</p>') +
+        '<button class="file-action" id="saveFile">' +
         icon("download") +
         '<span><strong>프로젝트 파일 저장</strong><small>문구, 이미지, 음악 및 장면 설정 포함</small></span></button><button class="file-action" id="loadFile">' +
         icon("folder") +
@@ -3469,7 +4000,16 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
       closeModal();
     };
     $("#loadFile").onclick = () => $("#uploadProject").click();
+    if (active) {
+      $("#newWork").onclick = () => {
+        const next = A.fresh();
+        next.name = "새 프로젝트";
+        openWork({ project: next });
+      };
+      displayProjects($("#workList")).catch(() => toast("프로젝트 목록을 읽을 수 없습니다."));
+    }
   }
+  $("#topProjects").onclick = fileMenu;
   function rename() {
     openModal(
       "프로젝트 이름",
@@ -3730,7 +4270,7 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
   };
   $("#closeModal").onclick = closeModal;
   $("#modal").addEventListener("cancel", (e) => {
-    if (exporting) e.preventDefault();
+    if (exporting || switching) e.preventDefault();
   });
   $("#modal").onclick = (e) => {
     if (e.target === $("#modal")) {
@@ -3754,20 +4294,9 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
     e.target.value = "";
     if (!f) return;
     try {
-      if (f.size > 5500000) throw Error("프로젝트 파일이 너무 큽니다.");
+      if (f.size > 5800000) throw Error("프로젝트 파일이 너무 큽니다.");
       const loaded = valid(JSON.parse(await f.text()));
-      await Promise.all(A.imagesOf(loaded).map((src) => A.picture(src).decode()));
-      stop();
-      change(
-        () => {
-          p = loaded;
-          time = 0;
-          index = 0;
-        },
-        { full: true },
-      );
-      closeModal();
-      toast("프로젝트를 열었습니다.");
+      if (await openWork({ project: loaded })) toast("프로젝트를 열었습니다.");
     } catch (err) {
       toast(err instanceof SyntaxError ? "올바른 프로젝트 파일을 선택하세요." : err.message);
     }
@@ -4086,25 +4615,56 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
       e.shiftKey ? go(index + d) : seek(time + d * 0.1);
     }
   });
-  window.addEventListener("pagehide", save);
+  function checkpoint() {
+    if (!initialized || !dirty) return;
+    if (active) {
+      try {
+        journalRaw = JSON.stringify({ ...p, _recovery: { ...active, token: dirty } });
+        localStorage.setItem(key, journalRaw);
+      } catch {}
+    }
+    save();
+  }
+  window.addEventListener("pagehide", checkpoint);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stop();
-      save();
+      checkpoint();
     }
   });
   new ResizeObserver(fit).observe($("#stage"));
   icons();
-  refresh();
+  document.body.inert = true;
+  async function initialize() {
+    try {
+      if (cachedDraft) await Promise.allSettled(A.imagesOf(p).map((src) => A.picture(src).decode()));
+      const r = await shelf.init(p, recovery);
+      p = valid(r.project);
+      active = { id: r.id, rev: r.rev };
+      if (cachedDraft && localStorage.getItem(key) === cachedDraft) localStorage.removeItem(key);
+    } catch {
+      loadNotice = "이 브라우저에서는 프로젝트 파일로 작업을 보관할 수 있습니다.";
+    } finally {
+      initialized = true;
+      document.body.inert = false;
+      refresh();
+      if (loadNotice) toast(loadNotice);
+    }
+  }
+  initialize();
   document.fonts.load("24px Poster").then(() => {
     library();
     drawClips();
     fit();
   });
-  if (loadNotice) toast(loadNotice);
   window.Loopcut = {
     getProject: () => structuredClone(p),
     getTime: () => time,
+    canStore: () => Boolean(active),
+    readPhoto,
+    applyBrand(brand) {
+      change(() => Object.assign(p, brand), { full: true });
+    },
     setAudio(data, name) {
       change(
         () => {
@@ -4125,6 +4685,165 @@ window.LoopcutTracks = {"current":"data:audio/mp4;base64,AAAAGGZ0eXBNNEEgAAACAGl
       exporting = value;
       $("#closeModal").disabled = value;
     },
+  };
+})();
+
+</script>
+    <script>
+(() => {
+  const app = window.Loopcut,
+    shelf = window.StudioStorage;
+  const $ = (s) => document.querySelector(s);
+  $("#brandKits").onclick = async () => {
+    const project = app.getProject(),
+      time = app.getTime();
+    const fromProject = {
+      brand: project.brand || "",
+      accent: project.accent,
+      font: project.font,
+      logo: project.logo || "",
+      logoCorner: project.logoCorner || "tr",
+      logoSize: project.logoSize || 17,
+    };
+    app.openModal(
+      "브랜드 키트",
+      '<div id="kitEditor"><label class="modal-label" for="kitList">저장한 키트</label><div class="field-select"><select id="kitList"><option value="">현재 프로젝트 설정</option></select></div><canvas id="kitPreview" class="modal-poster"></canvas><div class="kit-fields"><label>브랜드 이름<input id="kitBrand" maxlength="30" class="modal-input"></label><label>포인트 컬러<input id="kitColor" type="color"></label><label>서체<select id="kitFont"><option value="display">디스플레이</option><option value="sans">산세리프</option><option value="serif">세리프</option></select></label><label>로고 위치<select id="kitCorner"><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option></select></label></div><div class="logo-tools"><button class="secondary" id="chooseLogo">로고 이미지 선택</button><button class="subtle" id="clearLogo">로고 제거</button><input id="kitFile" type="file" accept="image/png,image/webp,image/jpeg" hidden></div><label class="modal-label">로고 크기 <input id="kitScale" type="range" min="8" max="28"></label><div class="modal-footer"><button class="subtle" id="deleteKit" hidden>키트 삭제</button><button class="secondary" id="keepKit">키트 저장 · 적용</button><button id="applyKit" class="primary">프로젝트에 적용</button></div></div>',
+    );
+    const root = $("#kitEditor"),
+      canvas = $("#kitPreview"),
+      sel = $("#kitList");
+    const connected = () => root.isConnected && $("#modal").open;
+    let kits = [],
+      draft,
+      confirmDelete = false,
+      uploadSeq = 0;
+    const [a, b] = project.ratio.split(":").map(Number);
+    canvas.width = Math.round(650 * Math.min(1, a / b));
+    canvas.height = Math.round(650 * Math.min(1, b / a));
+    function render() {
+      const logo = StudioArt.picture(draft.logo);
+      if (logo && !logo.complete)
+        logo.addEventListener(
+          "load",
+          () => {
+            if (connected()) render();
+          },
+          { once: true },
+        );
+      StudioArt.draw(canvas, { ...project, ...draft }, time);
+      $("#clearLogo").disabled = $("#kitCorner").disabled = $("#kitScale").disabled = !draft.logo;
+    }
+    function load() {
+      ++uploadSeq;
+      confirmDelete = false;
+      const kit = kits.find((k) => k.id === sel.value);
+      draft = { ...(kit?.values ?? fromProject) };
+      for (const [key, id] of Object.entries({
+        brand: "kitBrand",
+        accent: "kitColor",
+        font: "kitFont",
+        logoCorner: "kitCorner",
+        logoSize: "kitScale",
+      }))
+        $("#" + id).value = draft[key];
+      $("#deleteKit").hidden = !kit;
+      $("#deleteKit").textContent = "키트 삭제";
+      $("#keepKit").disabled = !app.canStore();
+      $("#chooseLogo").disabled = $("#applyKit").disabled = false;
+      render();
+    }
+    sel.onchange = load;
+    load();
+    root.oninput = (e) => {
+      const field = {
+        kitBrand: "brand",
+        kitColor: "accent",
+        kitFont: "font",
+        kitCorner: "logoCorner",
+        kitScale: "logoSize",
+      }[e.target.id];
+      if (field) {
+        draft[field] = field === "logoSize" ? Number(e.target.value) : e.target.value;
+        render();
+      }
+    };
+    $("#chooseLogo").onclick = () => $("#kitFile").click();
+    $("#kitFile").onchange = async (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      const seq = ++uploadSeq;
+      $("#chooseLogo").disabled = $("#applyKit").disabled = $("#keepKit").disabled = true;
+      try {
+        const data = await app.readPhoto(f, 175000);
+        if (connected() && seq === uploadSeq) {
+          draft.logo = data;
+          render();
+        }
+      } catch (err) {
+        if (connected()) app.toast(err.message);
+      } finally {
+        if (connected() && seq === uploadSeq) {
+          $("#chooseLogo").disabled = $("#applyKit").disabled = false;
+          $("#keepKit").disabled = !app.canStore();
+        }
+      }
+    };
+    $("#clearLogo").onclick = () => {
+      draft.logo = "";
+      render();
+    };
+    function apply() {
+      app.applyBrand({ ...draft });
+      app.closeModal();
+      app.toast("브랜드 설정을 모든 장면에 적용했습니다.");
+    }
+    $("#applyKit").onclick = apply;
+    $("#keepKit").onclick = async () => {
+      const name = draft.brand.trim();
+      if (!name) {
+        app.toast("키트를 구분할 브랜드 이름을 입력하세요.");
+        $("#kitBrand").focus();
+        return;
+      }
+      const kit = kits.find((k) => k.id === sel.value);
+      root.inert = true;
+      try {
+        await shelf.storeKit({ id: kit?.id || shelf.uid(), name, values: { ...draft } }, kit?.rev);
+        if (connected()) apply();
+      } catch (err) {
+        app.toast(err.message);
+      } finally {
+        root.inert = false;
+      }
+    };
+    $("#deleteKit").onclick = async () => {
+      const kit = kits.find((k) => k.id === sel.value);
+      if (!kit) return;
+      if (!confirmDelete) {
+        confirmDelete = true;
+        $("#deleteKit").textContent = "삭제 확정";
+        return;
+      }
+      try {
+        await shelf.removeKit(kit.id, kit.rev);
+        if (!connected()) return;
+        sel.selectedOptions[0].remove();
+        sel.value = "";
+        kits = kits.filter((k) => k.id !== kit.id);
+        load();
+      } catch (err) {
+        app.toast(err.message);
+      }
+    };
+    if (app.canStore()) {
+      try {
+        kits = await shelf.list("kits");
+        if (connected()) for (const kit of kits) sel.add(new Option(kit.name, kit.id));
+      } catch {
+        if (connected()) app.toast("저장된 키트를 불러올 수 없습니다.");
+      }
+    }
   };
 })();
 
@@ -4361,6 +5080,9 @@ mediabunny/dist/modules/src/index.js:
 */
 
 </script><script>
+(()=>{var S=Uint8Array,Z=Uint16Array,hr=Int32Array,ur=new S([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),lr=new S([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),yr=new S([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),Sr=function(r,n){for(var e=new Z(31),t=0;t<31;++t)e[t]=n+=1<<r[t-1];for(var a=new hr(e[30]),t=1;t<30;++t)for(var i=e[t];i<e[t+1];++i)a[i]=i-e[t]<<5|t;return{b:e,r:a}},Ur=Sr(ur,2),Or=Ur.b,ar=Ur.r;Or[28]=258,ar[258]=28;var Fr=Sr(lr,0),Kr=Fr.b,wr=Fr.r,or=new Z(32768);for(c=0;c<32768;++c)N=(c&43690)>>1|(c&21845)<<1,N=(N&52428)>>2|(N&13107)<<2,N=(N&61680)>>4|(N&3855)<<4,or[c]=((N&65280)>>8|(N&255)<<8)>>1;var N,c,d=(function(r,n,e){for(var t=r.length,a=0,i=new Z(n);a<t;++a)r[a]&&++i[r[a]-1];var s=new Z(n);for(a=1;a<n;++a)s[a]=s[a-1]+i[a-1]<<1;var f;if(e){f=new Z(1<<n);var v=15-n;for(a=0;a<t;++a)if(r[a])for(var h=a<<4|r[a],o=n-r[a],u=s[r[a]-1]++<<o,g=u|(1<<o)-1;u<=g;++u)f[or[u]>>v]=h}else for(f=new Z(t),a=0;a<t;++a)r[a]&&(f[a]=or[s[r[a]-1]++]>>15-r[a]);return f}),W=new S(288);for(c=0;c<144;++c)W[c]=8;var c;for(c=144;c<256;++c)W[c]=9;var c;for(c=256;c<280;++c)W[c]=7;var c;for(c=280;c<288;++c)W[c]=8;var c,b=new S(32);for(c=0;c<32;++c)b[c]=5;var c,qr=d(W,9,0);var Lr=d(b,5,0);var Dr=function(r){return(r+7)/8|0},Tr=function(r,n,e){return(n==null||n<0)&&(n=0),(e==null||e>r.length)&&(e=r.length),new S(r.subarray(n,e))};var Pr=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],_=function(r,n,e){var t=new Error(n||Pr[r]);if(t.code=r,Error.captureStackTrace&&Error.captureStackTrace(t,_),!e)throw t;return t};var R=function(r,n,e){e<<=n&7;var t=n/8|0;r[t]|=e,r[t+1]|=e>>8},V=function(r,n,e){e<<=n&7;var t=n/8|0;r[t]|=e,r[t+1]|=e>>8,r[t+2]|=e>>16},ir=function(r,n){for(var e=[],t=0;t<r.length;++t)r[t]&&e.push({s:t,f:r[t]});var a=e.length,i=e.slice();if(!a)return{t:Ir,l:0};if(a==1){var s=new S(e[0].s+1);return s[e[0].s]=1,{t:s,l:1}}e.sort(function(D,T){return D.f-T.f}),e.push({s:-1,f:25001});var f=e[0],v=e[1],h=0,o=1,u=2;for(e[0]={s:-1,f:f.f+v.f,l:f,r:v};o!=a-1;)f=e[e[h].f<e[u].f?h++:u++],v=e[h!=o&&e[h].f<e[u].f?h++:u++],e[o++]={s:-1,f:f.f+v.f,l:f,r:v};for(var g=i[0].s,t=1;t<a;++t)i[t].s>g&&(g=i[t].s);var y=new Z(g+1),m=sr(e[o-1],y,0);if(m>n){var t=0,w=0,F=m-n,q=1<<F;for(i.sort(function(T,x){return y[x.s]-y[T.s]||T.f-x.f});t<a;++t){var B=i[t].s;if(y[B]>n)w+=q-(1<<m-y[B]),y[B]=n;else break}for(w>>=F;w>0;){var L=i[t].s;y[L]<n?w-=1<<n-y[L]++-1:++t}for(;t>=0&&w;--t){var z=i[t].s;y[z]==n&&(--y[z],++w)}m=n}return{t:new S(y),l:m}},sr=function(r,n,e){return r.s==-1?Math.max(sr(r.l,n,e+1),sr(r.r,n,e+1)):n[r.s]=e},mr=function(r){for(var n=r.length;n&&!r[--n];);for(var e=new Z(++n),t=0,a=r[0],i=1,s=function(v){e[t++]=v},f=1;f<=n;++f)if(r[f]==a&&f!=n)++i;else{if(!a&&i>2){for(;i>138;i-=138)s(32754);i>2&&(s(i>10?i-11<<5|28690:i-3<<5|12305),i=0)}else if(i>3){for(s(a),--i;i>6;i-=6)s(8304);i>2&&(s(i-3<<5|8208),i=0)}for(;i--;)s(a);i=1,a=r[f]}return{c:e.subarray(0,t),n}},X=function(r,n){for(var e=0,t=0;t<n.length;++t)e+=r[t]*n[t];return e},Cr=function(r,n,e){var t=e.length,a=Dr(n+2);r[a]=t&255,r[a+1]=t>>8,r[a+2]=r[a]^255,r[a+3]=r[a+1]^255;for(var i=0;i<t;++i)r[a+i+4]=e[i];return(a+4+t)*8},xr=function(r,n,e,t,a,i,s,f,v,h,o){R(n,o++,e),++a[256];for(var u=ir(a,15),g=u.t,y=u.l,m=ir(i,15),w=m.t,F=m.l,q=mr(g),B=q.c,L=q.n,z=mr(w),D=z.c,T=z.n,x=new Z(19),p=0;p<B.length;++p)++x[B[p]&31];for(var p=0;p<D.length;++p)++x[D[p]&31];for(var l=ir(x,7),C=l.t,Y=l.l,I=19;I>4&&!C[yr[I-1]];--I);var j=h+5<<3,E=X(a,W)+X(i,b)+s,G=X(a,g)+X(i,w)+s+14+3*I+X(x,C)+2*x[16]+3*x[17]+7*x[18];if(v>=0&&j<=E&&j<=G)return Cr(n,o,r.subarray(v,v+h));var P,A,O,k;if(R(n,o,1+(G<E)),o+=2,G<E){P=d(g,y,0),A=g,O=d(w,F,0),k=w;var rr=d(C,Y,0);R(n,o,L-257),R(n,o+5,T-1),R(n,o+10,I-4),o+=14;for(var p=0;p<I;++p)R(n,o+3*p,C[yr[p]]);o+=3*I;for(var $=[B,D],Q=0;Q<2;++Q)for(var J=$[Q],p=0;p<J.length;++p){var H=J[p]&31;R(n,o,rr[H]),o+=C[H],H>15&&(R(n,o,J[p]>>5&127),o+=J[p]>>12)}}else P=qr,A=W,O=Lr,k=b;for(var p=0;p<f;++p){var U=t[p];if(U>255){var H=U>>18&31;V(n,o,P[H+257]),o+=A[H+257],H>7&&(R(n,o,U>>23&31),o+=ur[H]);var K=U&31;V(n,o,O[K]),o+=k[K],K>3&&(V(n,o,U>>5&8191),o+=lr[K])}else V(n,o,P[U]),o+=A[U]}return V(n,o,P[256]),o+A[256]},$r=new hr([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),Ir=new S(0),Hr=function(r,n,e,t,a,i){var s=i.z||r.length,f=new S(t+s+5*(1+Math.ceil(s/7e3))+a),v=f.subarray(t,f.length-a),h=i.l,o=(i.r||0)&7;if(n){o&&(v[0]=i.r>>3);for(var u=$r[n-1],g=u>>13,y=u&8191,m=(1<<e)-1,w=i.p||new Z(32768),F=i.h||new Z(m+1),q=Math.ceil(e/3),B=2*q,L=function(er){return(r[er]^r[er+1]<<q^r[er+2]<<B)&m},z=new hr(25e3),D=new Z(288),T=new Z(32),x=0,p=0,l=i.i||0,C=0,Y=i.w||0,I=0;l+2<s;++l){var j=L(l),E=l&32767,G=F[j];if(w[E]=G,F[j]=E,Y<=l){var P=s-l;if((x>7e3||C>24576)&&(P>423||!h)){o=xr(r,v,0,z,D,T,p,C,I,l-I,o),C=x=p=0,I=l;for(var A=0;A<286;++A)D[A]=0;for(var A=0;A<30;++A)T[A]=0}var O=2,k=0,rr=y,$=E-G&32767;if(P>2&&j==L(l-$))for(var Q=Math.min(g,P)-1,J=Math.min(32767,l),H=Math.min(258,P);$<=J&&--rr&&E!=G;){if(r[l+O]==r[l+O-$]){for(var U=0;U<H&&r[l+U]==r[l+U-$];++U);if(U>O){if(O=U,k=$,U>Q)break;for(var K=Math.min($,U-2),vr=0,A=0;A<K;++A){var nr=l-$+A&32767,Gr=w[nr],cr=nr-Gr&32767;cr>vr&&(vr=cr,G=nr)}}}E=G,G=w[E],$+=E-G&32767}if(k){z[C++]=268435456|ar[O]<<18|wr[k];var pr=ar[O]&31,gr=wr[k]&31;p+=ur[pr]+lr[gr],++D[257+pr],++T[gr],Y=l+O,++x}else z[C++]=r[l],++D[r[l]]}}for(l=Math.max(l,Y);l<s;++l)z[C++]=r[l],++D[r[l]];o=xr(r,v,h,z,D,T,p,C,I,l-I,o),h||(i.r=o&7|v[o/8|0]<<3,o-=7,i.h=F,i.p=w,i.i=l,i.w=Y)}else{for(var l=i.w||0;l<s+h;l+=65535){var tr=l+65535;tr>=s&&(v[o/8|0]=h,tr=s),o=Cr(v,o+1,r.subarray(l,tr))}i.i=s}return Tr(f,0,t+Dr(o)+a)},Nr=(function(){for(var r=new Int32Array(256),n=0;n<256;++n){for(var e=n,t=9;--t;)e=(e&1&&-306674912)^e>>>1;r[n]=e}return r})(),Rr=function(){var r=-1;return{p:function(n){for(var e=r,t=0;t<n.length;++t)e=Nr[e&255^n[t]]^e>>>8;r=e},d:function(){return~r}}};var kr=function(r,n,e,t,a){if(!a&&(a={l:1},n.dictionary)){var i=n.dictionary.subarray(-32768),s=new S(i.length+r.length);s.set(i),s.set(r,i.length),r=s,a.w=i.length}return Hr(r,n.level==null?6:n.level,n.mem==null?a.l?Math.ceil(Math.max(8,Math.min(13,Math.log(r.length)))*1.5):20:12+n.mem,e,t,a)},Zr=function(r,n){var e={};for(var t in r)e[t]=r[t];for(var t in n)e[t]=n[t];return e};var M=function(r,n,e){for(;e;++n)r[n]=e,e>>>=8};function Wr(r,n){return kr(r,n||{},0,0)}var Br=function(r,n,e,t){for(var a in r){var i=r[a],s=n+a,f=t;Array.isArray(i)&&(f=Zr(t,i[1]),i=i[0]),i instanceof S?e[s]=[i,f]:(e[s+="/"]=[new S(0),f],Br(i,s,e,t))}},zr=typeof TextEncoder<"u"&&new TextEncoder,Yr=typeof TextDecoder<"u"&&new TextDecoder,jr=0;try{Yr.decode(Ir,{stream:!0}),jr=1}catch{}function Ar(r,n){if(n){for(var e=new S(r.length),t=0;t<r.length;++t)e[t]=r.charCodeAt(t);return e}if(zr)return zr.encode(r);for(var a=r.length,i=new S(r.length+(r.length>>1)),s=0,f=function(o){i[s++]=o},t=0;t<a;++t){if(s+5>i.length){var v=new S(s+8+(a-t<<1));v.set(i),i=v}var h=r.charCodeAt(t);h<128||n?f(h):h<2048?(f(192|h>>6),f(128|h&63)):h>55295&&h<57344?(h=65536+(h&1047552)|r.charCodeAt(++t)&1023,f(240|h>>18),f(128|h>>12&63),f(128|h>>6&63),f(128|h&63)):(f(224|h>>12),f(128|h>>6&63),f(128|h&63))}return Tr(i,0,s)}var fr=function(r){var n=0;if(r)for(var e in r){var t=r[e].length;t>65535&&_(9),n+=t+4}return n},Mr=function(r,n,e,t,a,i,s,f){var v=t.length,h=e.extra,o=f&&f.length,u=fr(h);M(r,n,s!=null?33639248:67324752),n+=4,s!=null&&(r[n++]=20,r[n++]=e.os),r[n]=20,n+=2,r[n++]=e.flag<<1|(i<0&&8),r[n++]=a&&8,r[n++]=e.compression&255,r[n++]=e.compression>>8;var g=new Date(e.mtime==null?Date.now():e.mtime),y=g.getFullYear()-1980;if((y<0||y>119)&&_(10),M(r,n,y<<25|g.getMonth()+1<<21|g.getDate()<<16|g.getHours()<<11|g.getMinutes()<<5|g.getSeconds()>>1),n+=4,i!=-1&&(M(r,n,e.crc),M(r,n+4,i<0?-i-2:i),M(r,n+8,e.size)),M(r,n+12,v),M(r,n+14,u),n+=16,s!=null&&(M(r,n,o),M(r,n+6,e.attrs),M(r,n+10,s),n+=14),r.set(t,n),n+=v,u)for(var m in h){var w=h[m],F=w.length;M(r,n,+m),M(r,n+2,F),r.set(w,n+4),n+=4+F}return o&&(r.set(f,n),n+=o),n},Jr=function(r,n,e,t,a){M(r,n,101010256),M(r,n+8,e),M(r,n+10,e),M(r,n+12,t),M(r,n+16,a)};function Er(r,n){n||(n={});var e={},t=[];Br(r,"",e,n);var a=0,i=0;for(var s in e){var f=e[s],v=f[0],h=f[1],o=h.level==0?0:8,u=Ar(s),g=u.length,y=h.comment,m=y&&Ar(y),w=m&&m.length,F=fr(h.extra);g>65535&&_(11);var q=o?Wr(v,h):v,B=q.length,L=Rr();L.p(v),t.push(Zr(h,{size:v.length,crc:L.d(),c:q,f:u,m,u:g!=s.length||m&&y.length!=w,o:a,compression:o})),a+=30+g+F+B,i+=76+2*(g+F)+(w||0)+B}for(var z=new S(i+22),D=a,T=i-a,x=0;x<t.length;++x){var u=t[x];Mr(z,u.o,u,u.f,u.u,u.c.length);var p=30+u.f.length+fr(u.extra);z.set(u.c,u.o+p),Mr(z,a,u,u.f,u.u,u.c.length,u.o,u.m),a+=16+p+(u.m?u.m.length:0)}return Jr(z,a,t.length,T,D),z}window.LoopcutZip=r=>Er(r,{level:0});})();
+
+</script><script>
 (() => {
   "use strict";
   const app = window.Loopcut,
@@ -4395,21 +5117,56 @@ mediabunny/dist/modules/src/index.js:
   }
   let quality = "720",
     busy = false;
-  function settings() {
+  const formats = [
+    ["9:16", "세로"],
+    ["16:9", "가로"],
+    ["1:1", "정사각"],
+  ];
+  function settings(initialSelection) {
     if (busy) return;
     const p = app.getProject();
     app.openModal(
       "영상 내보내기",
-      '<canvas class="modal-poster" id="exportArt"></canvas><div class="export-facts"><span>MP4 · H.264</span><span>15초</span><span>30 FPS</span></div><label class="modal-label" for="quality">영상 해상도</label><div class="field-select"><select id="quality"></select><i data-icon="chevron"></i></div><p class="privacy-note">이 기기에서 영상을 생성합니다. 편집한 문구와 선택한 배경 음악이 함께 반영됩니다.</p><div class="modal-footer"><button class="secondary" id="cancelSettings">취소</button><button class="primary" id="makeVideo"><i data-icon="export"></i>MP4 저장</button></div>',
+      '<fieldset class="format-picker"><legend>저장할 화면 비율</legend><div id="formatOptions"></div></fieldset><div class="export-facts"><span>MP4 · H.264</span><span>15초</span><span>30 FPS</span></div><label class="modal-label" for="quality">영상 해상도</label><div class="field-select"><select id="quality"><option value="720">HD · 720p</option><option value="1080">Full HD · 1080p</option></select><i data-icon="chevron"></i></div><p class="privacy-note">여러 비율을 고르면 각각의 MP4를 ZIP 파일 하나로 저장합니다.</p><div class="modal-footer"><button class="secondary" id="cancelSettings">취소</button><button class="primary" id="makeVideo"><i data-icon="export"></i><span></span></button></div>',
     );
-    const c = $("#exportArt"),
-      [w, h] = dimensions(p.ratio, 720);
-    c.width = w / 2;
-    c.height = h / 2;
     const stillTime = app.getTime();
-    art.draw(c, p, stillTime);
+    const options = $("#formatOptions");
+    const selected = () => Array.from(options.querySelectorAll("input:checked"), (el) => el.value);
+    $("#quality").value = quality;
+    function update() {
+      const n = selected().length,
+        button = $("#makeVideo");
+      button.disabled = n === 0;
+      button.querySelector("span").textContent = n > 1 ? n + "종 ZIP 저장" : "MP4 저장";
+      for (const tile of options.children) {
+        tile.querySelector("small").textContent = dimensions(
+          tile.querySelector("input").value,
+          $("#quality").value,
+        ).join(" × ");
+      }
+    }
+    for (const [ratio, label] of formats) {
+      const tile = document.createElement("label");
+      tile.innerHTML =
+        '<div class="format-art"><canvas></canvas></div><span><input type="checkbox"><strong></strong></span><small></small>';
+      const input = tile.querySelector("input"),
+        canvas = tile.querySelector("canvas");
+      input.value = ratio;
+      input.checked = Array.isArray(initialSelection) ? initialSelection.includes(ratio) : ratio === p.ratio;
+      tile.querySelector("strong").textContent = label + " " + ratio;
+      const [w, h] = dimensions(ratio, 720);
+      canvas.width = Math.round(w / 4);
+      canvas.height = Math.round(h / 4);
+      if (ratio === p.ratio) canvas.id = "exportArt";
+      art.draw(canvas, { ...p, ratio }, stillTime);
+      options.append(tile);
+    }
+    options.onchange = update;
+    $("#quality").onchange = update;
+    update();
     const png = document.createElement("button");
     png.textContent = "현재 화면 PNG";
+    png.title = "캔버스 비율 " + p.ratio + "의 현재 프레임 저장";
     png.className = "secondary png-action";
     png.id = "savePng";
     $("#cancelSettings").before(png);
@@ -4432,39 +5189,22 @@ mediabunny/dist/modules/src/index.js:
         png.disabled = false;
       }
     };
-    [720, 1080].forEach((v) => {
-      const [w, h] = dimensions(p.ratio, v);
-      $("#quality").add(new Option((v === 720 ? "HD" : "Full HD") + " · " + w + " × " + h, v));
-    });
-    $("#quality").value = quality;
     $("#cancelSettings").onclick = app.closeModal;
     $("#makeVideo").onclick = () => {
       quality = $("#quality").value;
-      run(p);
+      run(p, selected());
     };
   }
-  async function run(p) {
-    busy = true;
-    let cancel = false,
-      encoder = null;
+  async function encode(p, checkCancel, report) {
     const [w, h] = dimensions(p.ratio, quality),
       fps = 30,
       frames = 15 * fps;
-    app.openModal(
-      "영상 생성 중",
-      '<p class="modal-note">15초 영상을 MP4로 변환하고 있습니다.</p><div class="progress" role="progressbar" aria-label="영상 생성" aria-valuemin="0" aria-valuemax="100"><b></b></div><p id="progressLabel" class="modal-note" role="status">인코더 준비 중…</p><div class="modal-footer"><button id="cancelExport" class="secondary">생성 취소</button></div>',
-    );
-    app.lockExport(true);
-    $("#cancelExport").onclick = () => {
-      cancel = true;
-      $("#cancelExport").disabled = true;
-    };
+    const encoder = await window.HME.createH264MP4Encoder();
+    let bytes,
+      initialized = false,
+      finalized = false;
     try {
-      if (!window.HME) await loadScript("assets/encoder.js");
-      if (p.track !== "none" && !window.LoopcutMux) await loadScript("assets/mux.js");
-      await document.fonts.ready;
-      await Promise.all(art.imagesOf(p).map((url) => art.picture(url).decode()));
-      encoder = await window.HME.createH264MP4Encoder();
+      checkCancel();
       encoder.width = w;
       encoder.height = h;
       encoder.frameRate = fps;
@@ -4472,46 +5212,93 @@ mediabunny/dist/modules/src/index.js:
       encoder.speed = 6;
       encoder.groupOfPictures = 30;
       encoder.initialize();
+      initialized = true;
       const canvas = document.createElement("canvas");
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
       let lastPaint = 0;
       for (let i = 0; i < frames; i++) {
-        if (cancel) throw new DOMException("cancel", "AbortError");
+        checkCancel();
         art.draw(canvas, p, i / fps);
         encoder.addFrameRgba(ctx.getImageData(0, 0, w, h).data);
         if (performance.now() - lastPaint > 80 || i === frames - 1) {
-          const percent = Math.floor(((i + 1) * 98) / frames);
-          $(".progress").setAttribute("aria-valuenow", percent);
-          $(".progress b").style.width = percent + "%";
-          $("#progressLabel").textContent = percent + "% · " + (i + 1) + " / " + frames + " 프레임";
+          report((i + 1) / frames);
           await wait();
           lastPaint = performance.now();
         }
       }
-      if (cancel) throw new DOMException("cancel", "AbortError");
-      $("#progressLabel").textContent = "파일 마무리 중…";
+      checkCancel();
       encoder.finalize();
-      let bytes = encoder.FS.readFile(encoder.outputFilename);
-      encoder.FS.unlink(encoder.outputFilename);
-      encoder.delete();
-      encoder = null;
-      if (p.track !== "none")
-        bytes = await window.LoopcutMux(
-          bytes,
-          p.track === "custom" ? p.customAudio : window.LoopcutTracks[p.track],
-        );
-      if (cancel) throw new DOMException("cancel", "AbortError");
-      const blob = new Blob([bytes], { type: "video/mp4" }),
-        name = app.safeName(p.name) + ".mp4";
+      finalized = true;
+      bytes = encoder.FS.readFile(encoder.outputFilename);
+    } finally {
+      try {
+        if (initialized && !finalized) encoder.finalize();
+        if (initialized) encoder.FS.unlink(encoder.outputFilename);
+      } finally {
+        encoder.delete();
+      }
+    }
+    if (p.track === "none") return bytes;
+    return window.LoopcutMux(bytes, p.track === "custom" ? p.customAudio : window.LoopcutTracks[p.track]);
+  }
+  async function run(p, ratios) {
+    if (busy || !ratios.length) return;
+    busy = true;
+    let cancelled = false;
+    const checkCancel = () => {
+      if (cancelled) throw new DOMException("cancel", "AbortError");
+    };
+    const batch = ratios.length > 1;
+    app.openModal(
+      "영상 생성 중",
+      '<p class="modal-note" id="currentFormat"></p><div class="progress" role="progressbar" aria-label="영상 생성" aria-valuemin="0" aria-valuemax="100"><b></b></div><p id="progressLabel" class="modal-note" role="status">인코더 준비 중…</p><div class="modal-footer"><button id="cancelExport" class="secondary">생성 취소</button></div>',
+    );
+    app.lockExport(true);
+    $("#cancelExport").onclick = () => {
+      cancelled = true;
+      $("#cancelExport").disabled = true;
+    };
+    try {
+      if (!window.HME) await loadScript("assets/encoder.js");
+      if (p.track !== "none" && !window.LoopcutMux) await loadScript("assets/mux.js");
+      if (batch && !window.LoopcutZip) await loadScript("assets/archive.js");
+      await document.fonts.ready;
+      await Promise.all(art.imagesOf(p).map((url) => art.picture(url).decode()));
+      const files = {},
+        base = app.safeName(p.name);
+      for (const [i, ratio] of ratios.entries()) {
+        checkCancel();
+        $("#currentFormat").textContent =
+          i + 1 + " / " + ratios.length + " · " + ratio + " · " + dimensions(ratio, quality).join(" × ");
+        const filename = batch ? base + "-" + ratio.replace(":", "x") + ".mp4" : base + ".mp4";
+        files[filename] = await encode({ ...p, ratio }, checkCancel, (fraction) => {
+          const percent = Math.floor((98 * (i + fraction)) / ratios.length);
+          $(".progress").setAttribute("aria-valuenow", percent);
+          $(".progress b").style.width = percent + "%";
+          $("#progressLabel").textContent = percent + "% · " + Math.round(fraction * 450) + " / 450 프레임";
+        });
+      }
+      checkCancel();
+      const name = base + (batch ? ".zip" : ".mp4");
+      const blob = batch
+        ? new Blob([window.LoopcutZip(files)], { type: "application/zip" })
+        : new Blob([files[name]], { type: "video/mp4" });
       app.lockExport(false);
       app.openModal(
         "내보내기 완료",
-        '<div class="export-result"><i data-icon="check"></i>15초 영상이 완성되었습니다.</div><p id="videoInfo" class="modal-note"></p><div class="modal-footer"><button id="finishExport" class="secondary">닫기</button><button class="primary" id="downloadVideo"><i data-icon="download"></i>다시 저장</button></div>',
+        '<div class="export-result"><i data-icon="check"></i>' +
+          (batch ? ratios.length + "개 비율의 영상이 완성되었습니다." : "15초 영상이 완성되었습니다.") +
+          '</div><p id="videoInfo" class="modal-note"></p><div class="modal-footer"><button id="finishExport" class="secondary">닫기</button><button class="primary" id="downloadVideo"><i data-icon="download"></i>다시 저장</button></div>',
       );
       $("#videoInfo").textContent =
-        name + " · " + w + " × " + h + " · " + (blob.size / 1000000).toFixed(1) + " MB";
+        name +
+        " · " +
+        (batch ? ratios.join(", ") : dimensions(ratios[0], quality).join(" × ")) +
+        " · " +
+        (blob.size / 1000000).toFixed(1) +
+        " MB";
       $("#downloadVideo").onclick = () => app.download(blob, name);
       $("#finishExport").onclick = app.closeModal;
       app.download(blob, name);
@@ -4526,14 +5313,9 @@ mediabunny/dist/modules/src/index.js:
           "내보내기를 완료하지 못했습니다.",
           '<p class="modal-note">다른 탭을 닫고 HD 해상도로 다시 시도해 주세요. 편집한 작업은 자동 저장됩니다.</p><div class="modal-footer"><button class="primary" id="retryExport">설정 다시 열기</button></div>',
         );
-        $("#retryExport").onclick = settings;
+        $("#retryExport").onclick = () => settings(ratios);
       }
     } finally {
-      if (encoder) {
-        try {
-          encoder.delete();
-        } catch {}
-      }
       busy = false;
       app.lockExport(false);
     }
@@ -6050,6 +6832,30 @@ necessary.  Here is a sample; alter the names:
 
 That's all there is to it!
 
-</script>
+
+
+fflate — https://github.com/101arrowz/fflate
+
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</script>
 </body>
 </html>

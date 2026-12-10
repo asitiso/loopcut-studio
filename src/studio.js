@@ -126,6 +126,18 @@
     if (typeof v.name === "string") q.name = v.name.trim().slice(0, 50) || q.name;
     if (typeof v.brand === "string") q.brand = v.brand.slice(0, 30);
     if (typeof v.showFrame === "boolean") q.showFrame = v.showFrame;
+    if (v.logo === "") q.logo = "";
+    if (v.logo) {
+      if (
+        typeof v.logo !== "string" ||
+        v.logo.length > 190000 ||
+        !/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v.logo)
+      )
+        throw Error("브랜드 로고 데이터가 올바르지 않습니다.");
+      q.logo = v.logo;
+    }
+    if (["tl", "tr", "bl", "br"].includes(v.logoCorner)) q.logoCorner = v.logoCorner;
+    if (Number.isFinite(v.logoSize)) q.logoSize = Math.min(28, Math.max(8, v.logoSize));
     if (/^#[0-9a-f]{6}$/i.test(v.accent)) q.accent = v.accent;
     if (Number.isFinite(v.strength)) q.strength = Math.max(0, Math.min(150, v.strength));
     if (Number.isFinite(v.typeSize)) q.typeSize = Math.max(65, Math.min(135, v.typeSize));
@@ -175,10 +187,24 @@
     if (q.scenes.reduce((n, s) => n + s.duration, 0) !== 15) throw Error("장면 길이의 합은 15초여야 합니다.");
     return q;
   }
-  let loadNotice = "";
+  let loadNotice = "",
+    cachedDraft = "",
+    recovery;
+  let active = null,
+    initialized = false,
+    dirty = "",
+    queued = "",
+    pending = Promise.resolve(true),
+    switching = false,
+    journalRaw = "";
+  const shelf = window.StudioStorage;
   try {
-    const cached = localStorage.getItem(key);
-    if (cached) p = valid(JSON.parse(cached));
+    cachedDraft = localStorage.getItem(key) || "";
+    if (cachedDraft) {
+      const file = JSON.parse(cachedDraft);
+      p = valid(file);
+      recovery = file._recovery;
+    }
   } catch {
     loadNotice = "저장한 작업을 불러올 수 없어 기본 템플릿을 열었습니다.";
   }
@@ -186,8 +212,11 @@
   const format = (n) =>
     "00:" + Math.floor(n).toString().padStart(2, "0") + "." + Math.floor((n % 1) * 10 + 0.0001);
   function toast(text) {
-    $("#toast").textContent = text;
-    $("#toast").classList.add("show");
+    const notice = $("#toast"),
+      modal = $("#modal");
+    (modal.open ? modal : document.body).append(notice);
+    notice.textContent = text;
+    notice.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $("#toast").classList.remove("show"), 2800);
   }
@@ -197,15 +226,48 @@
   }
   function save() {
     clearTimeout(saveTimer);
-    try {
-      localStorage.setItem(key, JSON.stringify(p));
-      saved("저장됨");
-    } catch {
-      saved("파일 저장 필요");
-      toast("자동 저장 공간이 부족합니다. 프로젝트 파일로 저장해 주세요.");
+    if (!initialized || !dirty || queued === dirty) return pending;
+    if (!active) {
+      try {
+        localStorage.setItem(key, JSON.stringify(p));
+        dirty = "";
+        saved("저장됨");
+        return Promise.resolve(true);
+      } catch {
+        saved("파일 저장 필요");
+        return Promise.resolve(false);
+      }
     }
+    const token = dirty,
+      project = snapshot();
+    queued = token;
+    pending = pending.then(async () => {
+      try {
+        const r = await shelf.write(active, project, token);
+        if (r.id !== active.id) toast("다른 창의 변경을 보존하고 이 작업을 새 사본으로 저장했습니다.");
+        active = { id: r.id, rev: r.rev };
+        if (dirty === token) {
+          dirty = "";
+          saved("저장됨");
+          if (journalRaw) {
+            try {
+              if (localStorage.getItem(key) === journalRaw) localStorage.removeItem(key);
+            } catch {}
+            journalRaw = "";
+          }
+        }
+        return true;
+      } catch {
+        if (queued === token) queued = "";
+        saved("파일 저장 필요");
+        toast("브라우저 저장 공간을 확인하거나 프로젝트 파일을 저장해 주세요.");
+        return false;
+      }
+    });
+    return pending;
   }
   function laterSave() {
+    dirty = shelf.uid();
     saved("저장 중");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 320);
@@ -262,7 +324,7 @@
     lastGroup = "";
     index = A.sceneAt(p, time).index;
     refresh();
-    save();
+    laterSave();
   }
   function render() {
     if ($("#preview").width > 0) {
@@ -650,7 +712,7 @@
     if (!m.open) m.showModal();
   }
   function closeModal() {
-    if (!exporting) $("#modal").close();
+    if (!exporting && !switching) $("#modal").close();
   }
   function download(blob, filename) {
     const url = URL.createObjectURL(blob),
@@ -663,10 +725,115 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   const safeName = (name) => name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim() || "Loopcut";
+  async function openWork(target) {
+    if (switching) return;
+    switching = true;
+    const modal = $("#modal");
+    modal.inert = true;
+    try {
+      stop();
+      if (!(await save())) throw Error("현재 프로젝트를 먼저 파일로 저장해 주세요.");
+      let next = target.project;
+      if (!next) {
+        const r = await shelf.getProject(target.id);
+        if (!r) throw Error("프로젝트를 찾을 수 없습니다.");
+        next = valid(r.project);
+      }
+      await Promise.all(A.imagesOf(next).map((src) => A.picture(src).decode()));
+      if (active) {
+        const r = await shelf.activate(target);
+        active = { id: r.id, rev: r.rev };
+        next = valid(r.project);
+      } else if (!target.project) throw Error("이 브라우저에서는 보관함을 열 수 없습니다.");
+      p = next;
+      time = 0;
+      index = 0;
+      past = [];
+      future = [];
+      lastGroup = "";
+      dirty = "";
+      queued = "";
+      saved("저장됨");
+      refresh();
+      modal.close();
+      setPane("stage");
+      if (!active) {
+        laterSave();
+        await save();
+      }
+      return true;
+    } catch (err) {
+      toast(err.message);
+      return false;
+    } finally {
+      switching = false;
+      modal.inert = false;
+    }
+  }
+  async function displayProjects(root) {
+    await save();
+    if (!root.isConnected) return;
+    const cards = await shelf.list("cards");
+    if (!root.isConnected) return;
+    root.replaceChildren();
+    for (const card of cards.sort((a, b) => b.updated - a.updated)) {
+      const current = card.id === active.id,
+        row = document.createElement("article");
+      row.className = "work-card" + (current ? " current" : "");
+      row.dataset.work = card.id;
+      row.innerHTML =
+        '<button class="work-open"><img alt=""><span><strong></strong><small></small></span></button><div class="work-actions"><button data-copy>복제</button></div>';
+      const main = row.querySelector(".work-open");
+      main.querySelector("img").src = card.cover;
+      main.querySelector("strong").textContent = card.name;
+      main.querySelector("small").textContent = [current ? "편집 중" : "", card.ratio, card.count + "개 장면"]
+        .filter(Boolean)
+        .join(" · ");
+      main.onclick = () => (current ? closeModal() : openWork({ id: card.id }));
+      row.querySelector("[data-copy]").onclick = async () => {
+        try {
+          const r = await shelf.getProject(card.id);
+          if (!r) throw Error("복제할 프로젝트가 없습니다.");
+          const copy = valid(r.project);
+          copy.name = copy.name.slice(0, 44) + " 사본";
+          await openWork({ project: copy });
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+      if (!current) {
+        const remove = document.createElement("button");
+        remove.textContent = "삭제";
+        remove.onclick = () => {
+          const actions = row.querySelector(".work-actions");
+          actions.replaceChildren();
+          const yes = document.createElement("button"),
+            no = document.createElement("button");
+          yes.textContent = "삭제 확정";
+          no.textContent = "취소";
+          yes.onclick = async () => {
+            try {
+              await shelf.remove(card.id, card.rev);
+              row.remove();
+            } catch (err) {
+              toast(err.message);
+            }
+          };
+          no.onclick = () => displayProjects(root).catch((err) => toast(err.message));
+          actions.append(yes, no);
+        };
+        row.querySelector(".work-actions").append(remove);
+      }
+      root.append(row);
+    }
+  }
   function fileMenu() {
     openModal(
-      "프로젝트 파일 관리",
-      '<p class="modal-note">현재 작업은 이 브라우저에 자동 저장됩니다. 다른 기기에서 이어서 편집하려면 프로젝트 파일을 사용하세요.</p><button class="file-action" id="saveFile">' +
+      "내 프로젝트",
+      (active
+        ? '<div class="shelf-head"><span>이 브라우저에 자동 저장</span><button class="primary" id="newWork">새 프로젝트</button></div><div id="workList" class="work-list" aria-live="polite"></div>'
+        : '<p class="modal-note">이 브라우저에서는 파일로 작업을 보관할 수 있습니다.</p>') +
+        '<button class="file-action" id="saveFile">' +
         icon("download") +
         '<span><strong>프로젝트 파일 저장</strong><small>문구, 이미지, 음악 및 장면 설정 포함</small></span></button><button class="file-action" id="loadFile">' +
         icon("folder") +
@@ -677,7 +844,16 @@
       closeModal();
     };
     $("#loadFile").onclick = () => $("#uploadProject").click();
+    if (active) {
+      $("#newWork").onclick = () => {
+        const next = A.fresh();
+        next.name = "새 프로젝트";
+        openWork({ project: next });
+      };
+      displayProjects($("#workList")).catch(() => toast("프로젝트 목록을 읽을 수 없습니다."));
+    }
   }
+  $("#topProjects").onclick = fileMenu;
   function rename() {
     openModal(
       "프로젝트 이름",
@@ -938,7 +1114,7 @@
   };
   $("#closeModal").onclick = closeModal;
   $("#modal").addEventListener("cancel", (e) => {
-    if (exporting) e.preventDefault();
+    if (exporting || switching) e.preventDefault();
   });
   $("#modal").onclick = (e) => {
     if (e.target === $("#modal")) {
@@ -962,20 +1138,9 @@
     e.target.value = "";
     if (!f) return;
     try {
-      if (f.size > 5500000) throw Error("프로젝트 파일이 너무 큽니다.");
+      if (f.size > 5800000) throw Error("프로젝트 파일이 너무 큽니다.");
       const loaded = valid(JSON.parse(await f.text()));
-      await Promise.all(A.imagesOf(loaded).map((src) => A.picture(src).decode()));
-      stop();
-      change(
-        () => {
-          p = loaded;
-          time = 0;
-          index = 0;
-        },
-        { full: true },
-      );
-      closeModal();
-      toast("프로젝트를 열었습니다.");
+      if (await openWork({ project: loaded })) toast("프로젝트를 열었습니다.");
     } catch (err) {
       toast(err instanceof SyntaxError ? "올바른 프로젝트 파일을 선택하세요." : err.message);
     }
@@ -1294,25 +1459,56 @@
       e.shiftKey ? go(index + d) : seek(time + d * 0.1);
     }
   });
-  window.addEventListener("pagehide", save);
+  function checkpoint() {
+    if (!initialized || !dirty) return;
+    if (active) {
+      try {
+        journalRaw = JSON.stringify({ ...p, _recovery: { ...active, token: dirty } });
+        localStorage.setItem(key, journalRaw);
+      } catch {}
+    }
+    save();
+  }
+  window.addEventListener("pagehide", checkpoint);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stop();
-      save();
+      checkpoint();
     }
   });
   new ResizeObserver(fit).observe($("#stage"));
   icons();
-  refresh();
+  document.body.inert = true;
+  async function initialize() {
+    try {
+      if (cachedDraft) await Promise.allSettled(A.imagesOf(p).map((src) => A.picture(src).decode()));
+      const r = await shelf.init(p, recovery);
+      p = valid(r.project);
+      active = { id: r.id, rev: r.rev };
+      if (cachedDraft && localStorage.getItem(key) === cachedDraft) localStorage.removeItem(key);
+    } catch {
+      loadNotice = "이 브라우저에서는 프로젝트 파일로 작업을 보관할 수 있습니다.";
+    } finally {
+      initialized = true;
+      document.body.inert = false;
+      refresh();
+      if (loadNotice) toast(loadNotice);
+    }
+  }
+  initialize();
   document.fonts.load("24px Poster").then(() => {
     library();
     drawClips();
     fit();
   });
-  if (loadNotice) toast(loadNotice);
   window.Loopcut = {
     getProject: () => structuredClone(p),
     getTime: () => time,
+    canStore: () => Boolean(active),
+    readPhoto,
+    applyBrand(brand) {
+      change(() => Object.assign(p, brand), { full: true });
+    },
     setAudio(data, name) {
       change(
         () => {
