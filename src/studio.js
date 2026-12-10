@@ -104,6 +104,17 @@
     )
       throw Error("Loopcut 프로젝트 형식을 확인해 주세요.");
     const q = A.fresh(v.template);
+    if (v.customAudio) {
+      if (
+        typeof v.customAudio !== "string" ||
+        v.customAudio.length > 540000 ||
+        !/^data:audio\/mp4;base64,[a-zA-Z0-9+/=]+$/.test(v.customAudio)
+      )
+        throw Error("내 오디오 데이터가 올바르지 않습니다.");
+      q.customAudio = v.customAudio;
+      q.audioName = String(v.audioName || "내 오디오").slice(0, 100);
+      if (v.track === "custom") q.track = "custom";
+    }
     for (const [k, opts] of Object.entries({
       ratio: ["16:9", "9:16", "1:1"],
       font: ["display", "sans", "serif"],
@@ -133,7 +144,33 @@
         typeof s.caption !== "string"
       )
         throw Error("장면 정보가 올바르지 않습니다.");
-      return { duration: s.duration, title: s.title.slice(0, 100), caption: s.caption.slice(0, 65) };
+      const scene = { duration: s.duration, title: s.title.slice(0, 100), caption: s.caption.slice(0, 65) };
+      if (s.photo) {
+        if (
+          typeof s.photo !== "string" ||
+          s.photo.length > 320000 ||
+          !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.photo)
+        )
+          throw Error("장면 사진 파일이 올바르지 않습니다.");
+        scene.photo = s.photo;
+      }
+      for (const [k, allowed] of Object.entries({
+        transition: ["cut", "fade", "slide", "wipe"],
+        entrance: ["default", "rise", "pop", "type", "count"],
+        focus: ["center", "left", "right", "top", "bottom"],
+        camera: ["still", "in", "out"],
+        ink: ["", "#ffffff", "#171819"],
+      })) {
+        if (allowed.includes(s[k])) scene[k] = s[k];
+      }
+      if (typeof s.graphic === "boolean") scene.graphic = s.graphic;
+      if (Number.isFinite(s.tint)) scene.tint = Math.max(0, Math.min(85, s.tint));
+      if (Number.isFinite(s.placement?.x) && Number.isFinite(s.placement?.y))
+        scene.placement = {
+          x: Math.max(0, Math.min(1, s.placement.x)),
+          y: Math.max(0, Math.min(1, s.placement.y)),
+        };
+      return scene;
     });
     if (q.scenes.reduce((n, s) => n + s.duration, 0) !== 15) throw Error("장면 길이의 합은 15초여야 합니다.");
     return q;
@@ -177,10 +214,27 @@
     $("#undo").disabled = !past.length;
     $("#redo").disabled = !future.length;
   }
+  // Scene edits replace placement objects. Snapshots can share the immutable image strings.
+  function snapshot() {
+    return { ...p, scenes: p.scenes.map((s) => ({ ...s })) };
+  }
+  function equalFields(a, b, keys) {
+    return keys.every((k) => Object.is(a[k], b[k]));
+  }
   function change(fn, { group = "", full = false } = {}) {
-    const before = JSON.stringify(p);
+    const before = snapshot();
     fn();
-    if (before === JSON.stringify(p)) {
+    if (
+      equalFields(
+        before,
+        p,
+        [...new Set([...Object.keys(before), ...Object.keys(p)])].filter((k) => k !== "scenes"),
+      ) &&
+      before.scenes.length === p.scenes.length &&
+      p.scenes.every((s, i) =>
+        equalFields(s, before.scenes[i], [...new Set([...Object.keys(s), ...Object.keys(before.scenes[i])])]),
+      )
+    ) {
       if (full) refresh();
       return;
     }
@@ -203,15 +257,21 @@
   function restore(from, to) {
     if (!from.length) return;
     stop();
-    to.push(JSON.stringify(p));
-    p = valid(JSON.parse(from.pop()));
+    to.push(snapshot());
+    p = from.pop();
     lastGroup = "";
     index = A.sceneAt(p, time).index;
     refresh();
     save();
   }
   function render() {
-    if ($("#preview").width > 0) A.draw($("#preview"), p, time);
+    if ($("#preview").width > 0) {
+      const previewProject = drag?.position
+        ? { ...p, scenes: p.scenes.map((s, i) => (i === index ? { ...s, placement: drag.position } : s)) }
+        : p;
+      titleBox = A.draw($("#preview"), previewProject, time);
+      drawHandle();
+    }
     $("#position").textContent = format(time);
     $("#cursor").style.left = (time / 15) * 100 + "%";
     $("#ruler").setAttribute("aria-valuenow", time.toFixed(1));
@@ -263,10 +323,11 @@
     seek(startAt(Math.max(0, Math.min(p.scenes.length - 1, i))));
   }
   function syncAudio() {
-    if (audioId !== p.track) {
+    const uri = p.track === "custom" ? p.customAudio : window.LoopcutTracks?.[p.track];
+    if (audioId !== uri) {
       if (audio) audio.pause();
-      audioId = p.track;
-      audio = window.LoopcutTracks?.[audioId] ? new Audio(window.LoopcutTracks[audioId]) : null;
+      audioId = uri;
+      audio = uri ? new Audio(uri) : null;
     }
     if (!audio) return;
     audio.muted = muted;
@@ -276,14 +337,22 @@
     } else audio.pause();
   }
   function stop() {
+    previewUntil = null;
     playing = false;
     cancelAnimationFrame(raf);
     if (audio) audio.pause();
     iconButton($("#play"), "play", "재생 (Space)");
+    drawHandle();
   }
   function frame(now) {
     if (!playing) return;
     let t = (now - origin) / 1000;
+    if (previewUntil !== null && t >= previewUntil) {
+      selectTime(previewUntil);
+      stop();
+      render();
+      return;
+    }
     if (t >= 15) {
       if (!looping) {
         selectTime(15);
@@ -332,8 +401,10 @@
       A.draw(canvas, p, at + 0.5, { mini: true });
       b.append(canvas);
       const label = document.createElement("span");
-      label.innerHTML =
-        '<b class="clip-number">' + String(i + 1).padStart(2, "0") + "</b>" + s.duration + "초";
+      label.innerHTML = '<b class="clip-number">' + String(i + 1).padStart(2, "0") + "</b>";
+      const clipName = document.createElement("strong");
+      clipName.textContent = s.title.replace(/\s+/g, " ").trim() || "빈 장면";
+      label.append(clipName, document.createTextNode(s.duration + "초"));
       b.append(label);
       b.onclick = () => go(i);
       root.append(b);
@@ -356,9 +427,8 @@
             (_, i) =>
               '<b style="height:' + (15 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.11)) * 85) + '%"></b>',
           ).join("") +
-          "</div><span>♫ &nbsp;" +
-          t[1] +
-          "</span>";
+          "</div><span></span>";
+    if (p.track !== "none") el.querySelector("span").textContent = "♫  " + (t?.[1] || p.audioName);
     icons(el);
   }
   function swatches() {
@@ -406,6 +476,7 @@
     $("#showFrame").checked = p.showFrame;
     $("#brandLine").disabled = !p.showFrame;
     const s = p.scenes[index];
+    updateSceneTools(s);
     $("#scenePill").textContent = "SCENE " + String(index + 1).padStart(2, "0");
     $("#headline").value = s.title;
     $("#caption").value = s.caption;
@@ -426,9 +497,7 @@
   }
   function setPane(name) {
     $(".studio").dataset.pane = name;
-    $$(".mobile-nav [data-pane]").forEach((b) =>
-      b.classList.toggle("active", b.dataset.pane === name),
-    );
+    $$(".mobile-nav [data-pane]").forEach((b) => b.classList.toggle("active", b.dataset.pane === name));
     requestAnimationFrame(fit);
   }
   function templatePick(id) {
@@ -498,7 +567,7 @@
       root.append(list);
     } else if (tab === "media") {
       root.innerHTML =
-        '<h3 class="lib-heading">배경 이미지</h3><p class="lib-note">사진이나 브랜드 이미지를 모든 장면의 배경에 넣으세요.</p><button class="media-drop">' +
+        '<h3 class="lib-heading">배경 이미지</h3><p class="lib-note">개별 사진이 없는 장면에 공통 배경을 적용합니다.</p><button class="media-drop">' +
         icon("photo") +
         "이미지 선택<small>JPG · PNG · WebP</small></button>";
       root.querySelector(".media-drop").onclick = () => $("#uploadImage").click();
@@ -517,18 +586,26 @@
     } else {
       root.innerHTML =
         '<h3 class="lib-heading">배경 음악</h3><p class="lib-note">트랙을 선택하고 재생해 보세요. 선택한 음악은 영상에도 함께 저장됩니다.</p>';
-      tracks.forEach(([id, name, desc]) => {
+      const audioUpload = document.createElement("button");
+      audioUpload.className = "media-drop audio-import";
+      audioUpload.innerHTML = icon("music") + "내 오디오 가져오기";
+      audioUpload.onclick = () => {
+        stop();
+        $("#audioFile").click();
+      };
+      root.append(audioUpload);
+      const choices = p.customAudio ? [...tracks, ["custom", p.audioName, "선택한 15초 구간"]] : tracks;
+      choices.forEach(([id, name, desc]) => {
         const b = document.createElement("button");
         b.className = "audio-choice" + (p.track === id ? " active" : "");
         b.innerHTML =
           '<span class="cover">' +
           icon(id === "none" ? "no" : "music") +
-          "</span><span><strong>" +
-          name +
-          "</strong><small>" +
+          "</span><span><strong></strong><small>" +
           desc +
           "</small></span>" +
           (p.track === id ? icon("check") : "");
+        b.querySelector("strong").textContent = name;
         b.onclick = () => {
           change(() => (p.track = id));
           audioRow();
@@ -561,7 +638,7 @@
     audioRow();
     history();
     syncAudio();
-    previewImage(p.image);
+    A.imagesOf(p).forEach(previewImage);
     fit();
   }
   function openModal(title, html) {
@@ -685,6 +762,7 @@
       change(
         () => {
           p.scenes = groups.map((g, i) => ({
+            ...(p.scenes[i] || {}),
             title: g.querySelector("textarea").value,
             caption: g.querySelector("input").value,
             duration: groups.length === p.scenes.length ? p.scenes[i].duration : 5,
@@ -735,7 +813,7 @@
       { full: true },
     );
   }
-  $("#addScene").onclick = () => {
+  function insertScene(duplicate) {
     if (p.scenes.length >= maxScenes) return;
     stop();
     change(
@@ -745,14 +823,19 @@
           donor = p.scenes.indexOf(p.scenes.reduce((a, b) => (a.duration >= b.duration ? a : b)));
         const d = Math.floor(p.scenes[donor].duration / 2);
         p.scenes[donor].duration -= d;
+        const content = duplicate
+          ? { ...p.scenes[index] }
+          : { title: "새로운 장면", caption: "여기에 문구를 입력하세요" };
         index++;
-        p.scenes.splice(index, 0, { title: "새로운 장면", caption: "여기에 문구를 입력하세요", duration: d });
+        p.scenes.splice(index, 0, { ...content, duration: d });
         time = startAt(index);
       },
       { full: true },
     );
-    toast("새 장면을 추가했습니다. 전체 길이는 15초입니다.");
-  };
+    toast(duplicate ? "장면을 복제했습니다." : "새 장면을 추가했습니다. 전체 길이는 15초입니다.");
+  }
+  $("#addScene").onclick = () => insertScene(false);
+  $("#duplicate").onclick = () => insertScene(true);
   $("#removeScene").onclick = () => {
     if (p.scenes.length < 2) return;
     stop();
@@ -879,9 +962,9 @@
     e.target.value = "";
     if (!f) return;
     try {
-      if (f.size > 2900000) throw Error("프로젝트 파일이 너무 큽니다.");
+      if (f.size > 5500000) throw Error("프로젝트 파일이 너무 큽니다.");
       const loaded = valid(JSON.parse(await f.text()));
-      if (loaded.image) await A.picture(loaded.image).decode();
+      await Promise.all(A.imagesOf(loaded).map((src) => A.picture(src).decode()));
       stop();
       change(
         () => {
@@ -897,34 +980,300 @@
       toast(err instanceof SyntaxError ? "올바른 프로젝트 파일을 선택하세요." : err.message);
     }
   };
-  $("#uploadImage").onchange = async (e) => {
-    const f = e.target.files[0];
-    e.target.value = "";
-    if (!f) return;
-    let url;
+  async function readPhoto(f, limit = 310000) {
+    if (f.size > 30000000 || !["image/jpeg", "image/png", "image/webp"].includes(f.type))
+      throw Error("30MB 이하의 JPG, PNG 또는 WebP 파일을 선택하세요.");
+    const url = URL.createObjectURL(f);
     try {
-      if (f.size > 30000000 || !["image/jpeg", "image/png", "image/webp"].includes(f.type)) throw Error();
-      url = URL.createObjectURL(f);
       const im = new Image();
       im.src = url;
       await im.decode();
-      const z = Math.min(1, 1500 / Math.max(im.width, im.height)),
-        c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(im.width * z));
-      c.height = Math.max(1, Math.round(im.height * z));
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      const data = c.toDataURL("image/webp", 0.82);
-      if (data.length >= 2400000) throw Error();
-      await A.picture(data).decode();
-      stop();
-      change(() => (p.image = data), { full: true });
-      toast("모든 장면에 배경 이미지를 적용했습니다.");
-    } catch {
-      toast("30MB 이하의 JPG, PNG 또는 WebP 이미지를 선택해 주세요.");
+      const c = document.createElement("canvas");
+      for (let edge = 1600; edge >= 200; edge = Math.floor(edge * 0.76)) {
+        const z = Math.min(1, edge / Math.max(im.width, im.height));
+        c.width = Math.max(1, Math.round(im.width * z));
+        c.height = Math.max(1, Math.round(im.height * z));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        const data = c.toDataURL("image/webp", 0.84);
+        if (data.length <= limit) {
+          await A.picture(data).decode();
+          return data;
+        }
+      }
+      throw Error("선택한 이미지를 압축할 수 없습니다.");
     } finally {
-      if (url) URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url);
     }
+  }
+  let titleBox = null,
+    drag = null,
+    previewUntil = null;
+  const handle = document.createElement("button");
+  handle.className = "title-handle";
+  handle.setAttribute("aria-label", "문구 위치 이동. 화살표 키로 조정");
+  handle.innerHTML = "<span>끌어서 이동</span>";
+  $("#artBox").append(handle);
+  function drawHandle() {
+    handle.hidden = playing || !titleBox || !(p.scenes[index].title || p.scenes[index].caption);
+    if (handle.hidden) return;
+    for (const k of ["left", "top", "width", "height"]) handle.style[k] = 100 * titleBox[k] + "%";
+  }
+  const unit = (n) => Math.max(0, Math.min(1, n));
+  function place(value) {
+    stop();
+    change(() => (p.scenes[index].placement = value));
+    positionState();
+  }
+  handle.onpointerdown = (e) => {
+    if (!titleBox || e.button !== 0) return;
+    stop();
+    const rect = $("#preview").getBoundingClientRect();
+    drag = {
+      id: e.pointerId,
+      left: e.clientX,
+      top: e.clientY,
+      box: titleBox,
+      w: rect.width,
+      h: rect.height,
+      scene: p.scenes[index],
+    };
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("dragging");
+    e.preventDefault();
   };
+  handle.onpointermove = (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const d = drag,
+      b = d.box;
+    d.position = {
+      x: unit(b.x + (b.travelX ? (e.clientX - d.left) / d.w / b.travelX : 0)),
+      y: unit(b.y + (b.travelY ? (e.clientY - d.top) / d.h / b.travelY : 0)),
+    };
+    render();
+  };
+  function endDrag(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const last = drag;
+    drag = null;
+    handle.classList.remove("dragging");
+    if (e.type === "pointerup" && last.scene === p.scenes[index] && last.position) place(last.position);
+    else render();
+  }
+  handle.onpointerup = endDrag;
+  handle.onlostpointercapture = endDrag;
+  handle.onpointercancel = endDrag;
+  handle.onkeydown = (e) => {
+    if (!titleBox || !e.key.startsWith("Arrow")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const step = e.shiftKey ? 0.1 : 0.015;
+    place({
+      x: unit(titleBox.x + (e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0)),
+      y: unit(titleBox.y + (e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0)),
+    });
+  };
+  const directions = [
+    "왼쪽 위",
+    "가운데 위",
+    "오른쪽 위",
+    "왼쪽 중앙",
+    "정중앙",
+    "오른쪽 중앙",
+    "왼쪽 아래",
+    "가운데 아래",
+    "오른쪽 아래",
+  ];
+  ["↖", "↑", "↗", "←", "•", "→", "↙", "↓", "↘"].forEach((glyph, i) => {
+    const b = document.createElement("button");
+    b.textContent = glyph;
+    b.title = directions[i];
+    b.setAttribute("aria-label", directions[i]);
+    b.onclick = () => place({ x: (i % 3) / 2, y: Math.floor(i / 3) / 2 });
+    $("#positions").append(b);
+  });
+  function positionState() {
+    const point = p.scenes[index].placement;
+    $$("#positions button").forEach((b, i) =>
+      b.setAttribute("aria-pressed", String(point?.x === (i % 3) / 2 && point?.y === Math.floor(i / 3) / 2)),
+    );
+    $("#resetPlace").disabled = !point;
+  }
+  $("#resetPlace").onclick = () => {
+    stop();
+    change(() => delete p.scenes[index].placement);
+    positionState();
+  };
+  function editTab(name) {
+    $$("[data-section]").forEach((el) => (el.hidden = el.dataset.section !== name));
+    $$("[data-edit]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.edit === name)));
+  }
+  $$("[data-edit]").forEach((b) => (b.onclick = () => editTab(b.dataset.edit)));
+  editTab("content");
+  for (const [id, name] of Object.entries({ cut: "컷", fade: "디졸브", slide: "슬라이드", wipe: "와이프" })) {
+    const b = document.createElement("button");
+    b.dataset.transition = id;
+    b.textContent = name;
+    b.onclick = () => {
+      stop();
+      change(() => (p.scenes[index].transition = id));
+      updateSceneTools(p.scenes[index]);
+    };
+    $("#transitions").append(b);
+  }
+  function updateSceneTools(s) {
+    positionState();
+    const last = index === p.scenes.length - 1;
+    $("#duplicate").disabled = p.scenes.length >= maxScenes;
+    $$("#transitions button").forEach((b) => {
+      b.disabled = last;
+      b.setAttribute("aria-pressed", String((s.transition || "cut") === b.dataset.transition));
+    });
+    $("#transitionNote").textContent = last
+      ? "마지막 장면입니다. 다음 장면을 추가하면 전환을 설정할 수 있어요."
+      : "현재 장면의 끝과 다음 장면의 시작을 연결합니다.";
+    $("#previewTransition").disabled = last;
+    $("#entrance").value = s.entrance || "default";
+    $("#entranceHint").textContent =
+      s.entrance === "count"
+        ? "‘최대 50% 할인’처럼 제목에 쓴 숫자가 0에서 목표값까지 올라갑니다."
+        : "이 장면의 시작 부분에 적용됩니다.";
+    $("#camera").disabled = !s.photo;
+    $("#camera").value = s.camera || "still";
+    $("#focus").value = s.focus || "center";
+    $("#sceneInk").value = s.ink || "";
+    $("#photoOptions").hidden = !s.photo;
+    $("#photoGraphic").checked = Boolean(s.graphic);
+    $("#photoTint").value = s.tint ?? 32;
+    photoTintLabel();
+    const picker = $("#scenePhoto");
+    picker.querySelector("img")?.remove();
+    if (s.photo) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.src = s.photo;
+      picker.prepend(image);
+    }
+    picker.querySelector("span").textContent = s.photo ? "장면 사진 교체" : "장면 사진 추가";
+  }
+  $("#previewTransition").onclick = () => {
+    const boundary = startAt(index + 1);
+    seek(Math.max(startAt(index), boundary - 0.85));
+    previewUntil = Math.min(15, boundary + 0.85);
+    play();
+  };
+  function previewTitle() {
+    const start = startAt(index);
+    seek(start);
+    previewUntil = start + Math.min(p.scenes[index].duration - 0.01, 1.15);
+    play();
+  }
+  $("#previewTitle").onclick = previewTitle;
+  $("#entrance").onchange = (e) => {
+    stop();
+    change(() => (p.scenes[index].entrance = e.target.value));
+    updateSceneTools(p.scenes[index]);
+    previewTitle();
+  };
+  function photoTintLabel() {
+    const el = $("#photoTint");
+    $("#photoTintOut").textContent = el.value + "%";
+    el.style.setProperty("--fill", (el.value / 85) * 100 + "%");
+  }
+  $("#photoTint").oninput = (e) => {
+    stop();
+    change(() => (p.scenes[index].tint = +e.target.value), { group: "photo-tint" + index });
+    photoTintLabel();
+  };
+  for (const [id, k] of [
+    ["camera", "camera"],
+    ["focus", "focus"],
+    ["sceneInk", "ink"],
+  ]) {
+    $("#" + id).onchange = (e) => {
+      stop();
+      change(() => (p.scenes[index][k] = e.target.value));
+    };
+  }
+  $("#photoGraphic").onchange = (e) => {
+    stop();
+    change(() => (p.scenes[index].graphic = e.target.checked));
+  };
+  $("#scenePhoto").onclick = () => {
+    stop();
+    $("#sceneFile").click();
+  };
+  $("#removePhoto").onclick = () => {
+    stop();
+    change(() => delete p.scenes[index].photo, { full: true });
+  };
+  $("#photoStory").onclick = () => {
+    openModal(
+      "사진으로 스토리 만들기",
+      '<p class="modal-note">사진 1~6장을 파일 선택기에 표시된 순서로 배치하고 전체 길이를 15초로 맞춥니다. 현재 장면 목록을 교체하며 실행 취소로 되돌릴 수 있습니다.</p><div class="modal-footer"><button class="primary" id="chooseStory">사진 선택</button></div>',
+    );
+    $("#chooseStory").onclick = () => $("#storyFiles").click();
+  };
+  async function importPhotos(input, mode) {
+    const files = Array.from(input.files);
+    input.value = "";
+    if (!files.length) return;
+    if (files.length > maxScenes) {
+      toast("한 번에 최대 6장까지 선택할 수 있습니다.");
+      return;
+    }
+    const destination = p.scenes[index];
+    openModal("사진 불러오는 중", '<p id="photoProgress" class="modal-note" role="status"></p>');
+    const progress = $("#photoProgress"),
+      active = () => $("#modal").open && progress.isConnected;
+    try {
+      const photos = [];
+      for (const [i, file] of files.entries()) {
+        if (!active()) return;
+        progress.textContent = i + 1 + " / " + files.length + " · " + file.name;
+        photos.push(await readPhoto(file, mode === "global" ? 950000 : 310000));
+      }
+      if (!active()) return;
+      change(
+        () => {
+          if (mode === "global") p.image = photos[0];
+          else if (mode === "scene") destination.photo = photos[0];
+          else {
+            p.scenes = photos.map((photo, i) => ({
+              photo,
+              title: files[i].name.replace(/\.[^.]+$/, "").slice(0, 100),
+              caption: "",
+              duration: Math.floor(15 / photos.length) + (i < 15 % photos.length ? 1 : 0),
+              camera: "in",
+              transition: "fade",
+            }));
+            index = 0;
+            time = 0;
+          }
+        },
+        { full: true },
+      );
+      closeModal();
+      if (mode !== "global") {
+        editTab("content");
+        setPane("stage");
+      }
+      toast(
+        mode === "story"
+          ? photos.length + "장의 사진으로 15초 스토리를 만들었습니다."
+          : "사진을 적용했습니다.",
+      );
+    } catch (err) {
+      if (active()) {
+        closeModal();
+        toast(err.message || "사진을 열 수 없습니다.");
+      }
+    }
+  }
+  [
+    ["#storyFiles", "story"],
+    ["#sceneFile", "scene"],
+    ["#uploadImage", "global"],
+  ].forEach(([id, mode]) => ($(id).onchange = (e) => importPhotos(e.target, mode)));
   document.addEventListener("keydown", (e) => {
     if (e.isComposing || $("#modal").open) return;
     if (e.key === "Escape" && $("#stage").classList.contains("fullscreen")) {
@@ -963,6 +1312,17 @@
   if (loadNotice) toast(loadNotice);
   window.Loopcut = {
     getProject: () => structuredClone(p),
+    getTime: () => time,
+    setAudio(data, name) {
+      change(
+        () => {
+          p.customAudio = data;
+          p.audioName = name.slice(0, 100);
+          p.track = "custom";
+        },
+        { full: true },
+      );
+    },
     openModal,
     closeModal,
     download,

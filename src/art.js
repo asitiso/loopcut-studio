@@ -396,7 +396,7 @@ window.StudioArt = (() => {
     }
     return lines;
   }
-  function textBlock(ctx, text, x, bottom, maxWidth, maxHeight, preferred, color, accent, font, weight) {
+  function layoutTitle(ctx, text, maxWidth, maxHeight, preferred, font, weight) {
     const paragraphs = text.split("\n");
     let size = preferred,
       lines = [],
@@ -435,19 +435,19 @@ window.StudioArt = (() => {
       if (lines.length * step <= maxHeight) break;
       size *= 0.94;
     }
-    const top = bottom - step * (lines.length - 1);
-    lines.forEach((line, i) => {
-      const dot = line.endsWith("."),
-        main = dot ? line.slice(0, -1) : line;
-      type(ctx, main, x, top + i * step, size, color, font, weight);
-      if (dot) type(ctx, ".", x + ctx.measureText(main).width, top + i * step, size, accent, font, weight);
-    });
+    return {
+      lines,
+      size,
+      step,
+      height: size + step * (lines.length - 1),
+      width: Math.max(1, ...lines.map((line) => ctx.measureText(line).width)),
+    };
   }
   const pictureCache = new Map();
   function picture(url) {
     if (!url) return null;
     if (!pictureCache.has(url)) {
-      if (pictureCache.size >= 5) pictureCache.clear();
+      if (pictureCache.size >= 20) pictureCache.delete(pictureCache.keys().next().value);
       const img = new Image();
       img.src = url;
       pictureCache.set(url, img);
@@ -462,13 +462,13 @@ window.StudioArt = (() => {
       start = end;
     }
   }
-  function draw(canvas, project, time, { mini = false } = {}) {
+  function drawShot(canvas, project, time, { mini = false } = {}, shot = sceneAt(project, time)) {
     const ctx = canvas.getContext("2d", { alpha: false }),
       W = 1000,
       H = (W * canvas.height) / canvas.width,
       scale = canvas.width / W;
     const t = templates.find((v) => v.id === project.template) || templates[0],
-      { index, local } = sceneAt(project, time),
+      { index, local } = shot,
       scene = project.scenes[index];
     const accent = project.accent || t.accent,
       portrait = H > W * 1.15,
@@ -487,13 +487,35 @@ window.StudioArt = (() => {
       ctx.fillStyle = "rgba(212,231,208,.15)";
       for (let x = 20; x < W; x += 24) for (let y = 20; y < H; y += 24) ctx.fillRect(x, y, 1.35, 1.35);
     }
-    const img = picture(project.image);
+    const featured = Boolean(scene.photo);
+    const img = picture(scene.photo || project.image);
     if (img?.complete && img.naturalWidth) {
-      const z = Math.max(W / img.width, H / img.height);
-      ctx.globalAlpha = 0.4;
-      ctx.drawImage(img, (W - img.width * z) / 2, (H - img.height * z) / 2, img.width * z, img.height * z);
+      const progress = clamp(local / scene.duration, 0, 1);
+      const zoom = !featured
+        ? 1
+        : scene.camera === "in"
+          ? 1 + 0.15 * progress
+          : scene.camera === "out"
+            ? 1.15 - 0.15 * progress
+            : 1;
+      const z = Math.max(W / img.width, H / img.height) * zoom;
+      const focus = { left: [0, 0.5], right: [1, 0.5], top: [0.5, 0], bottom: [0.5, 1] }[scene.focus] || [
+        0.5, 0.5,
+      ];
+      ctx.globalAlpha = featured ? 1 : 0.4;
+      ctx.drawImage(
+        img,
+        (W - img.width * z) * focus[0],
+        (H - img.height * z) * focus[1],
+        img.width * z,
+        img.height * z,
+      );
       ctx.globalAlpha = 1;
-      ctx.fillStyle = t.id === "kinetic" ? "rgba(0,0,0,.28)" : "rgba(255,255,255,.21)";
+      ctx.fillStyle = featured
+        ? "rgba(0,0,0," + (scene.tint ?? 32) / 100 + ")"
+        : t.id === "kinetic"
+          ? "rgba(0,0,0,.28)"
+          : "rgba(255,255,255,.21)";
       ctx.fillRect(0, 0, W, H);
     }
     const intensity = project.strength / 100,
@@ -504,11 +526,11 @@ window.StudioArt = (() => {
     const x = portrait ? W * 0.51 : square ? W * 0.68 : W * 0.728,
       y = portrait ? H * 0.32 : square ? H * 0.45 : H * 0.5;
     if (project.motion === "float") ctx.translate(0, Math.sin(phase) * H * 0.034);
-    art(ctx, t, x, y, s * breathe, phase, accent, Math.ceil(s * scale));
+    if (!featured || scene.graphic) art(ctx, t, x, y, s * breathe, phase, accent, Math.ceil(s * scale));
     if (project.motion === "float") ctx.translate(0, -Math.sin(phase) * H * 0.034);
     const margin = mini ? W * 0.06 : W * 0.06,
       headerY = portrait ? H * 0.067 : H * 0.1;
-    const ink = t.ink,
+    const ink = scene.ink || (featured ? "#ffffff" : t.ink),
       faint = mix(t.bg, t.ink, 0.52);
     if (!mini && project.showFrame !== false) {
       ctx.fillStyle = t.id === "kinetic" ? accent : ink;
@@ -537,42 +559,82 @@ window.StudioArt = (() => {
       font = '"Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
       weight = 800;
     }
-    const shift = index > 0 ? Math.max(0, 1 - local / 0.42) ** 3 : 0;
+    const prevTransition = project.scenes[index - 1]?.transition || "cut";
+    const shift = index > 0 && prevTransition === "cut" ? Math.max(0, 1 - local / 0.42) ** 3 : 0;
     const textBottom = portrait ? H * 0.78 : square ? H * 0.75 : H * 0.7;
-    const maxWidth = portrait ? W * 0.87 : square ? W * 0.6 : W * 0.5;
-    ctx.save();
-    ctx.translate(0, shift * H * 0.035);
-    ctx.globalAlpha = 1 - shift * 0.65;
-    textBlock(
+    const maxWidth = featured ? W * 0.88 : portrait ? W * 0.87 : square ? W * 0.6 : W * 0.5;
+    const title = layoutTitle(
       ctx,
       scene.title,
-      margin,
-      textBottom,
       maxWidth,
       portrait ? H * 0.24 : square ? H * 0.46 : H * 0.56,
       ((portrait ? W * 0.165 : square ? W * 0.145 : H * 0.245) * project.typeSize) / 100,
-      ink,
-      accent,
       font,
       weight,
     );
+    const capSize = portrait ? 24 : 15,
+      capGap = portrait ? 48 : 33,
+      capStep = portrait ? 28 : 18;
+    ctx.font = "500 " + capSize + "px " + fonts.sans;
+    const caps = !mini && scene.caption ? wrap(ctx, scene.caption, W * 0.85).slice(0, 3) : [];
+    const blockWidth = Math.max(title.width, ...caps.map((line) => ctx.measureText(line).width));
+    const blockHeight =
+      title.height +
+      (caps.length ? capGap + (caps.length - 1) * capStep + capSize * 0.28 : title.size * 0.15);
+    const padX = W * 0.025,
+      padY = H * 0.025,
+      travelX = Math.max(0, W - 2 * padX - blockWidth),
+      travelY = Math.max(0, H - 2 * padY - blockHeight);
+    const left = scene.placement ? padX + scene.placement.x * travelX : margin;
+    const top = scene.placement ? padY + scene.placement.y * travelY : textBottom - title.height;
+    const baseline = top + title.height;
+    ctx.save();
+    const enter = mini ? 1 : clamp(local / 0.75, 0, 1),
+      eased = 1 - (1 - enter) ** 3,
+      effect = scene.entrance || "default";
+    if (effect === "default") {
+      ctx.translate(0, shift * H * 0.035);
+      ctx.globalAlpha = 1 - shift * 0.65;
+    } else if (effect === "rise") {
+      ctx.translate(0, (1 - eased) * H * 0.09);
+      ctx.globalAlpha = eased;
+    } else if (effect === "pop") {
+      const zoom = 1 - 0.38 * (1 - eased) + 0.1 * Math.sin(Math.PI * enter);
+      ctx.translate(left, baseline);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-left, -baseline);
+      ctx.globalAlpha = eased;
+    }
+    let remainingChars = Math.ceil(enter * title.lines.reduce((n, line) => n + Array.from(line).length, 0));
+    title.lines.forEach((line, i) => {
+      if (effect === "type" && enter < 1) {
+        const chars = Array.from(line);
+        line = chars.slice(0, Math.max(0, remainingChars)).join("");
+        remainingChars -= chars.length;
+      }
+      if (effect === "count" && enter < 1) {
+        line = line.replace(/\d[\d,]*(?:\.\d+)?/g, (value) => {
+          const decimals = (value.split(".")[1] || "").length;
+          if (decimals > 10 || value.length > 16) return value;
+          return (Number(value.replaceAll(",", "")) * eased).toLocaleString("en-US", {
+            useGrouping: value.includes(","),
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          });
+        });
+      }
+      const dot = line.endsWith("."),
+        main = dot ? line.slice(0, -1) : line;
+      const y = top + title.size + i * title.step;
+      type(ctx, main, left, y, title.size, ink, font, weight);
+      if (dot) type(ctx, ".", left + ctx.measureText(main).width, y, title.size, accent, font, weight);
+    });
     ctx.restore();
     if (!mini) {
-      ctx.font = "600 " + (portrait ? 24 : 15) + "px " + fonts.sans;
-      const caps = wrap(ctx, scene.caption, W * 0.85);
       caps
         .slice(0, 3)
         .forEach((l, j) =>
-          type(
-            ctx,
-            l,
-            margin,
-            textBottom + (portrait ? 48 : 33) + j * (portrait ? 28 : 18),
-            portrait ? 24 : 15,
-            ink,
-            fonts.sans,
-            500,
-          ),
+          type(ctx, l, left, baseline + capGap + j * capStep, portrait ? 24 : 15, ink, fonts.sans, 500),
         );
       if (project.showFrame !== false) {
         const fy = H * 0.92;
@@ -594,6 +656,55 @@ window.StudioArt = (() => {
       }
     }
     ctx.restore();
+    return {
+      left: left / W,
+      top: top / H,
+      width: blockWidth / W,
+      height: blockHeight / H,
+      travelX: travelX / W,
+      travelY: travelY / H,
+      x: travelX ? (left - padX) / travelX : 0,
+      y: travelY ? (top - padY) / travelY : 0,
+    };
+  }
+  const incoming = document.createElement("canvas");
+  const transitionSeconds = 0.55;
+  function draw(canvas, project, time, options = {}) {
+    const shot = sceneAt(project, time),
+      s = project.scenes[shot.index];
+    const box = drawShot(canvas, project, time, options, shot);
+    const remaining = s.duration - shot.local;
+    if (
+      options.mini ||
+      !s.transition ||
+      s.transition === "cut" ||
+      shot.index === project.scenes.length - 1 ||
+      remaining >= transitionSeconds
+    )
+      return box;
+    const w = canvas.width,
+      h = canvas.height;
+    if (incoming.width !== w || incoming.height !== h) {
+      incoming.width = w;
+      incoming.height = h;
+    }
+    drawShot(incoming, project, time, options, { index: shot.index + 1, local: 0 });
+    const q = clamp(1 - remaining / transitionSeconds, 0, 1),
+      eased = q * q * (3 - 2 * q);
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    if (s.transition === "fade") ctx.globalAlpha = eased;
+    if (s.transition === "wipe") {
+      ctx.beginPath();
+      ctx.rect(0, 0, w * eased, h);
+      ctx.clip();
+    }
+    ctx.drawImage(incoming, s.transition === "slide" ? w * (1 - eased) : 0, 0);
+    ctx.restore();
+    return null;
+  }
+  function imagesOf(p) {
+    return [...new Set([p.image, ...p.scenes.map((s) => s.photo)].filter(Boolean))];
   }
   function fresh(id = "kinetic") {
     const t = templates.find((x) => x.id === id) || templates[0];
@@ -614,5 +725,5 @@ window.StudioArt = (() => {
       scenes: t.titles.map((title, i) => ({ title, caption: t.captions[i], duration: 5 })),
     };
   }
-  return { templates, frames: 450, draw, sceneAt, fresh, picture };
+  return { templates, frames: 450, draw, sceneAt, fresh, picture, imagesOf, transitionSeconds };
 })();

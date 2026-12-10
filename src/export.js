@@ -43,7 +43,32 @@
       [w, h] = dimensions(p.ratio, 720);
     c.width = w / 2;
     c.height = h / 2;
-    art.draw(c, p, 0);
+    const stillTime = app.getTime();
+    art.draw(c, p, stillTime);
+    const png = document.createElement("button");
+    png.textContent = "현재 화면 PNG";
+    png.className = "secondary png-action";
+    png.id = "savePng";
+    $("#cancelSettings").before(png);
+    png.onclick = async () => {
+      png.disabled = true;
+      try {
+        await document.fonts.ready;
+        await Promise.all(art.imagesOf(p).map((url) => art.picture(url).decode()));
+        const [w, h] = dimensions(p.ratio, $("#quality").value),
+          frame = document.createElement("canvas");
+        frame.width = w;
+        frame.height = h;
+        art.draw(frame, p, stillTime);
+        const blob = await new Promise((resolve) => frame.toBlob(resolve, "image/png"));
+        if (!blob) throw Error();
+        app.download(blob, app.safeName(p.name) + "-" + stillTime.toFixed(1) + "s.png");
+      } catch {
+        app.toast("현재 화면을 저장할 수 없습니다.");
+      } finally {
+        png.disabled = false;
+      }
+    };
     [720, 1080].forEach((v) => {
       const [w, h] = dimensions(p.ratio, v);
       $("#quality").add(new Option((v === 720 ? "HD" : "Full HD") + " · " + w + " × " + h, v));
@@ -75,7 +100,7 @@
       if (!window.HME) await loadScript("assets/encoder.js");
       if (p.track !== "none" && !window.LoopcutMux) await loadScript("assets/mux.js");
       await document.fonts.ready;
-      if (p.image) await art.picture(p.image).decode();
+      await Promise.all(art.imagesOf(p).map((url) => art.picture(url).decode()));
       encoder = await window.HME.createH264MP4Encoder();
       encoder.width = w;
       encoder.height = h;
@@ -109,7 +134,11 @@
       encoder.FS.unlink(encoder.outputFilename);
       encoder.delete();
       encoder = null;
-      if (p.track !== "none") bytes = await window.LoopcutMux(bytes, window.LoopcutTracks[p.track]);
+      if (p.track !== "none")
+        bytes = await window.LoopcutMux(
+          bytes,
+          p.track === "custom" ? p.customAudio : window.LoopcutTracks[p.track],
+        );
       if (cancel) throw new DOMException("cancel", "AbortError");
       const blob = new Blob([bytes], { type: "video/mp4" }),
         name = app.safeName(p.name) + ".mp4";

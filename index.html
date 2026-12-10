@@ -45,6 +45,11 @@
         </div>
         <div class="library-content" id="libContent"></div>
         <div class="library-bottom">
+          <button id="photoStory" class="story-command">
+            <i data-icon="photo"></i
+            ><span>사진으로 스토리 만들기<small>최대 6장을 한 번에 장면으로</small></span
+            ><i data-icon="plus"></i>
+          </button>
           <button id="insights">
             <span class="small-icon accent"><i data-icon="spark"></i></span
             ><span>15초 모션 인사이트<small>템플릿에 담은 제작 원리</small></span
@@ -143,7 +148,11 @@
           <span class="scene-pill" id="scenePill"></span>
         </div>
         <div class="inspector-scroll">
-          <div class="inspect-section">
+          <div class="edit-tabs" aria-label="장면 편집 도구">
+            <button data-edit="content" aria-pressed="true">콘텐츠</button
+            ><button data-edit="direct">장면 연출</button><button data-edit="style">스타일</button>
+          </div>
+          <div class="inspect-section" data-section="content">
             <div class="section-head">
               <h3><i data-icon="type"></i>텍스트</h3>
               <button class="subtle" id="bulkCopy">한 번에 편집</button>
@@ -152,7 +161,85 @@
             ><textarea id="headline" rows="2" maxlength="100" spellcheck="false"></textarea>
             <label for="caption">서브 타이틀</label><input id="caption" maxlength="65" autocomplete="off" />
           </div>
-          <div class="inspect-section">
+          <div class="inspect-section" data-section="content">
+            <div class="section-head">
+              <h3><i data-icon="photo"></i>장면 사진</h3>
+              <small>선택한 장면</small>
+            </div>
+            <button id="scenePhoto" class="scene-photo">
+              <i data-icon="photo"></i><span>사진 추가</span>
+            </button>
+            <div id="photoOptions" hidden>
+              <label for="focus">사진 중심</label>
+              <div class="field-select">
+                <select id="focus">
+                  <option value="center">가운데</option>
+                  <option value="left">왼쪽</option>
+                  <option value="right">오른쪽</option>
+                  <option value="top">위</option>
+                  <option value="bottom">아래</option></select
+                ><i data-icon="chevron"></i>
+              </div>
+              <div class="range-label">
+                <label for="photoTint">사진 어둡게</label><output id="photoTintOut"></output>
+              </div>
+              <input type="range" id="photoTint" min="0" max="85" />
+              <label class="frame-check"
+                ><input type="checkbox" id="photoGraphic" />템플릿 그래픽 겹치기</label
+              >
+              <button id="removePhoto" class="subtle">이 장면 사진 제거</button>
+            </div>
+          </div>
+          <div class="inspect-section" data-section="content">
+            <div class="section-head">
+              <h3><i data-icon="canvas"></i>문구 위치</h3>
+              <button id="resetPlace" class="subtle">기본 위치</button>
+            </div>
+            <div class="position-grid" id="positions" aria-label="문구 위치 선택"></div>
+            <p class="tool-hint">캔버스에서 문구를 끌어 미세 조정하세요.</p>
+            <label for="sceneInk">문구 색상</label>
+            <div class="field-select">
+              <select id="sceneInk">
+                <option value="">자동</option>
+                <option value="#ffffff">화이트</option>
+                <option value="#171819">차콜</option></select
+              ><i data-icon="chevron"></i>
+            </div>
+          </div>
+          <div class="inspect-section" data-section="direct">
+            <div class="section-head">
+              <h3><i data-icon="type"></i>제목 등장</h3>
+            </div>
+            <div class="field-select">
+              <select id="entrance" aria-label="제목 등장 효과">
+                <option value="default">기본</option>
+                <option value="rise">떠오르기</option>
+                <option value="pop">팝업</option>
+                <option value="type">타이핑</option>
+                <option value="count">숫자 카운트</option></select
+              ><i data-icon="chevron"></i>
+            </div>
+            <p class="tool-hint" id="entranceHint"></p>
+            <button id="previewTitle" class="subtle"><i data-icon="play"></i>제목 미리보기</button>
+          </div>
+          <div class="inspect-section" data-section="direct">
+            <div class="section-head">
+              <h3><i data-icon="film"></i>장면 전환</h3>
+              <small>다음 장면으로</small>
+            </div>
+            <div class="effect-grid" id="transitions"></div>
+            <button id="previewTransition" class="subtle"><i data-icon="play"></i>전환 미리보기</button>
+            <p class="tool-hint" id="transitionNote"></p>
+            <label for="camera">사진 움직임</label>
+            <div class="field-select">
+              <select id="camera">
+                <option value="still">고정</option>
+                <option value="in">천천히 확대</option>
+                <option value="out">천천히 축소</option></select
+              ><i data-icon="chevron"></i>
+            </div>
+          </div>
+          <div class="inspect-section" data-section="style">
             <div class="section-head">
               <h3><i data-icon="palette"></i>스타일</h3>
               <small>전체 장면</small>
@@ -171,7 +258,7 @@
             <input id="typeSize" type="range" min="65" max="135" step="1" /> <label>포인트 컬러</label>
             <div id="swatches" class="swatches"></div>
           </div>
-          <div class="inspect-section">
+          <div class="inspect-section" data-section="style">
             <div class="section-head">
               <h3><i data-icon="motion"></i>모션</h3>
               <small>전체 장면</small>
@@ -189,7 +276,7 @@
             </div>
             <input id="strength" type="range" min="0" max="150" step="5" />
           </div>
-          <details class="scene-settings">
+          <details class="scene-settings" data-section="direct" open>
             <summary><i data-icon="layers"></i>장면 관리<i data-icon="chevron"></i></summary>
             <div>
               <label for="duration">장면 길이 <small>전체 15초 자동 배분</small></label>
@@ -201,9 +288,10 @@
                 <button id="moveLeft">앞으로</button><button id="moveRight">뒤로</button
                 ><button id="removeScene">삭제</button>
               </div>
+              <button id="duplicate" class="subtle"><i data-icon="layers"></i>장면 복제</button>
             </div>
           </details>
-          <details class="scene-settings">
+          <details class="scene-settings" data-section="style">
             <summary><i data-icon="canvas"></i>포스터 프레임<i data-icon="chevron"></i></summary>
             <div>
               <label class="frame-check"
@@ -226,6 +314,9 @@
       <div id="modalBody"></div>
     </dialog>
     <div id="toast" role="status" aria-live="polite"></div>
+    <input hidden id="storyFiles" type="file" multiple accept="image/png,image/jpeg,image/webp" />
+    <input hidden id="sceneFile" type="file" accept="image/png,image/jpeg,image/webp" />
+    <input hidden id="audioFile" type="file" accept="audio/*,.m4a,.mp3,.wav" />
     <input hidden id="uploadImage" type="file" accept="image/png,image/jpeg,image/webp" /><input
       hidden
       id="uploadProject"
@@ -235,6 +326,7 @@
     <script src="src/art.js"></script>
     <script src="assets/tracks.js"></script>
     <script src="src/studio.js"></script>
+    <script src="src/audio.js"></script>
     <script src="src/export.js"></script>
   </body>
 </html>

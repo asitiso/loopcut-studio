@@ -28,6 +28,7 @@ const notices = [
   "This encoder includes minih264 and libmp4v2. Source and component licenses are available through the upstream repository.",
   "Mediabunny — https://github.com/Vanilagy/mediabunny",
   read("assets/Mediabunny-LICENSE.txt"),
+  read("assets/AAC-notices.txt"),
 ].join("\n\n");
 html = html.replace(
   "</body>",

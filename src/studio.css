@@ -381,7 +381,7 @@ button.small {
   padding: 18px 15px 13px;
   margin-top: auto;
 }
-.library-bottom > button:first-child {
+.library-bottom > #insights {
   width: 100%;
   padding: 11px 10px;
   background: #242622;
@@ -393,7 +393,7 @@ button.small {
   font-size: 12px;
   font-weight: 650;
 }
-.library-bottom > button:first-child > i {
+.library-bottom > #insights > i {
   margin-left: auto;
   width: 14px;
   color: #adb39f;
@@ -1529,4 +1529,201 @@ dialog::backdrop {
   right: 15px;
   top: 12px;
   z-index: 1;
+}
+.library-bottom .story-command {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 12px 9px;
+  gap: 8px;
+  margin-bottom: 7px;
+  background: #303827;
+  border: 1px solid #566647;
+  border-radius: 8px;
+  color: #e5f5ce;
+  text-align: left;
+  font-weight: 650;
+  font-size: 12px;
+}
+.story-command > i:first-child {
+  color: var(--lime);
+}
+.story-command > i:last-child {
+  margin-left: auto;
+  width: 13px;
+}
+.story-command small {
+  color: #b4c2a6;
+}
+.edit-tabs {
+  display: flex;
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--line);
+  grid-column: 1/-1;
+}
+.edit-tabs button {
+  flex: 1;
+  padding: 7px 0 9px;
+  color: #a2a3aa;
+  font-size: 11px;
+  border-bottom: 2px solid transparent;
+}
+.edit-tabs button[aria-pressed="true"] {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+[data-section][hidden],
+#photoOptions[hidden],
+.title-handle[hidden] {
+  display: none !important;
+}
+.scene-photo {
+  width: 100%;
+  border: 1px dashed #555b4e;
+  background: #232621;
+  border-radius: 6px;
+  padding: 9px;
+  color: #c6d1b9;
+  font-size: 12px;
+}
+.scene-photo img {
+  width: 40px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.scene-photo:has(img) i {
+  display: none;
+}
+.tool-hint {
+  font-size: 10px;
+  color: #a5a7aa;
+  line-height: 1.55;
+  margin: 7px 0;
+}
+.position-grid,
+.effect-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.position-grid button,
+.effect-grid button {
+  background: #242629;
+  border: 1px solid #383a3d;
+  border-radius: 4px;
+  color: #c8cad0;
+  min-height: 22px;
+}
+.position-grid button {
+  font:
+    14px/1 Arial,
+    sans-serif;
+}
+.position-grid button[aria-pressed="true"],
+.effect-grid button[aria-pressed="true"] {
+  background: #343c2a;
+  color: var(--lime);
+  border-color: #7e925e;
+}
+.effect-grid {
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: 9px;
+}
+.effect-grid button {
+  padding: 7px 3px;
+  font-size: 11px;
+}
+.scene-settings #duplicate {
+  margin-top: 8px;
+}
+#photoOptions input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--lime);
+}
+#artBox {
+  position: relative;
+}
+.title-handle {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  color: #152009;
+  background: transparent;
+  touch-action: none;
+  cursor: grab;
+  z-index: 1;
+}
+.title-handle:hover,
+.title-handle:focus-visible,
+.title-handle.dragging {
+  border: 1px dashed var(--lime);
+}
+.title-handle.dragging {
+  cursor: grabbing;
+}
+.title-handle span {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  white-space: nowrap;
+  background: var(--lime);
+  padding: 2px 5px;
+  border-radius: 3px 3px 0 0;
+  font-size: 10px;
+}
+.title-handle:is(:hover, :focus-visible, .dragging) span {
+  display: block;
+}
+.stage:fullscreen .title-handle,
+.stage.fullscreen .title-handle {
+  display: none;
+}
+.clip > span {
+  max-width: calc(100% - 10px);
+}
+.clip > span strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.png-action {
+  margin-right: auto;
+}
+.audio-import {
+  min-height: 48px;
+  flex-direction: row;
+}
+#mixOptions {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#mixOptions label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0;
+}
+#mixOptions input[type="range"] {
+  width: 100%;
+  accent-color: var(--lime);
+}
+#mixOptions output {
+  float: right;
+  color: var(--light);
+}
+#mixOptions input[type="checkbox"] {
+  accent-color: var(--lime);
+}
+#soundName,
+.audio-choice strong {
+  overflow-wrap: anywhere;
 }
